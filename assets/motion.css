@@ -1,0 +1,177 @@
+/* ============================================================
+   MOZ OS v3 — motion
+   transform / opacity only · staged 3-D entrance · 120–700ms
+   ============================================================ */
+
+.view{
+  animation:viewIn 360ms var(--e-out) both;
+  transform-origin:50% 0;
+}
+/* a state change inside the same screen is not a page change: no re-entrance */
+.view.no-enter{animation:none}
+@keyframes viewIn{
+  from{opacity:0;transform:translate3d(0,24px,-110px) rotateX(3.5deg) scale(.992)}
+  to{opacity:1;transform:none}
+}
+
+/* a shallow 3-D stage: elements float in front of the page, tilt under the
+   pointer from --tx/--ty (deg), and ride their own depth while scrolling */
+#main{perspective:1200px;perspective-origin:50% 38%}
+.view{transform-style:preserve-3d}
+[data-float]{
+  translate:var(--mx,0px) calc(var(--fy,0px) + var(--my,0px)) var(--fz,0px);
+  transition:translate 150ms linear,transform 160ms var(--e-out),background-color var(--d-1) var(--e-out);
+  backface-visibility:hidden;
+}
+/* pointer response: tilt from --tx/--ty, lift from --hz, on top of the depth */
+[data-float].is-in{transform:perspective(900px) rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg)) translateZ(var(--hz,0px))}
+body.is-settling [data-float]{transition:translate 620ms var(--e-out),transform 160ms var(--e-out),background-color var(--d-1) var(--e-out)}
+
+/* entrance: each element lands from behind, tilted, on its own beat */
+.reveal{
+  opacity:0;
+  translate:0 calc(var(--fy,0px) + 34px) -150px;
+  rotate:x 7deg;
+  scale:.985;
+  transform-origin:50% 100%;
+  backface-visibility:hidden;
+}
+.reveal.is-in{
+  opacity:1;
+  translate:var(--mx,0px) calc(var(--fy,0px) + var(--my,0px)) var(--fz,0px);
+  rotate:x 0deg;
+  scale:1;
+  transition:
+    opacity 420ms var(--e-out) calc(var(--ri,0) * 50ms),
+    translate 640ms var(--e-out) calc(var(--ri,0) * 50ms),
+    rotate 700ms var(--e-out) calc(var(--ri,0) * 50ms),
+    scale 640ms var(--e-out) calc(var(--ri,0) * 50ms),
+    transform 160ms var(--e-out),
+    background-color var(--d-1) var(--e-out);
+}
+body.is-settling [data-float].is-in{
+  translate:var(--mx,0px) var(--my,0px) 0;
+  transition:translate 620ms var(--e-out),opacity 420ms var(--e-out),transform 160ms var(--e-out),background-color var(--d-1) var(--e-out);
+}
+
+/* a table is many rows, not one stage: each row lands on its own,
+   with a shallower depth so the sheet never tears across a wide table */
+.reveal--row{
+  opacity:0;
+  translate:0 calc(var(--fy,0px) + 14px) -54px;
+  rotate:x 2.4deg;
+  scale:.998;
+  transform-origin:50% 50%;
+  backface-visibility:hidden;
+}
+.reveal--row.is-in{
+  opacity:1;
+  translate:var(--mx,0px) calc(var(--fy,0px) + var(--my,0px)) var(--fz,0px);
+  rotate:x 0deg;
+  scale:1;
+  transition:
+    opacity 300ms var(--e-out) calc(var(--ri,0) * 26ms),
+    translate 420ms var(--e-out) calc(var(--ri,0) * 26ms),
+    rotate 420ms var(--e-out) calc(var(--ri,0) * 26ms),
+    scale 420ms var(--e-out) calc(var(--ri,0) * 26ms),
+    transform 160ms var(--e-out),
+    background-color var(--d-1) var(--e-out);
+}
+html[data-quiet="1"] .reveal--row{opacity:1;translate:none;rotate:none;scale:1}
+@media (prefers-reduced-motion:reduce){
+  .reveal--row{opacity:1;translate:none;rotate:none;scale:1}
+}
+
+/* exit: the whole sheet of content recedes before the next one lands */
+.is-leaving{
+  animation:viewOut 225ms var(--e-in) both;
+  transform-origin:50% 0;
+  pointer-events:none;
+}
+@keyframes viewOut{
+  from{opacity:1;transform:none}
+  to{opacity:0;transform:translate3d(0,-18px,-165px) rotateX(-5deg) scale(.988)}
+}
+.is-leaving [data-float]{transition-duration:190ms}
+
+/* staged children: the eye reads title → numbers → rows */
+.stagger>*{animation:rise var(--d-3) var(--e-out) backwards;animation-delay:calc(var(--i,0) * 45ms)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* the next action breathes once when it lands, then stays still */
+.dock{animation:dockIn var(--d-3) var(--e-out) both;animation-delay:120ms}
+@keyframes dockIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* spectral progress: shows intent, never blocks */
+.progress{
+  position:fixed;inset-block-start:0;inset-inline:0;height:2px;z-index:65;
+  background:var(--spectrum);transform-origin:0 50%;transform:scaleX(0);opacity:0;
+  pointer-events:none;
+}
+.progress.is-run{animation:run 620ms var(--e-out) forwards}
+@keyframes run{
+  0%{transform:scaleX(0);opacity:1}
+  60%{transform:scaleX(.82);opacity:1}
+  100%{transform:scaleX(1);opacity:0}
+}
+html[dir="rtl"] .progress{transform-origin:100% 50%}
+
+/* row and card feedback */
+.post-tile,.tcard,.person,.role,.day,.chip,.rail__btn{will-change:transform}
+
+/* the sheet closing state */
+.sheet.is-out{opacity:0;transform:translate(50%,-50%) scale(.98)}
+html[dir="ltr"] .sheet.is-out{transform:translate(-50%,-50%) scale(.98)}
+
+/* focus never animates away */
+:focus-visible{transition:none}
+
+@media (max-width:860px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .rail{
+    position:fixed;inset-block-start:auto;inset-block-end:12px;
+    inset-inline:12px;width:auto;height:64px;margin:0;padding:0 8px;
+    flex-direction:row;align-items:center;border-radius:22px;gap:2px;
+    box-shadow:0 18px 40px -20px rgba(11,11,11,.5);
+  }
+  .rail__mark{display:none}
+  .rail__nav{flex-direction:row;justify-content:space-around;align-items:center;gap:0}
+  .rail__btn{width:46px;height:46px}
+  .rail__tip{display:none}
+  .rail__avatar{margin:0 0 0 4px}
+  .main{padding-block-end:190px}
+  .dock{inset-block-end:88px;inset-inline:12px;display:flex;justify-content:flex-end}
+  .next{max-width:none;width:100%}
+  .topbar{display:none}
+  .head{padding-block-start:20px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.001ms !important;
+    animation-delay:0ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;
+    scroll-behavior:auto !important;
+  }
+  .view,.stagger>*,.dock{animation:none}
+  .sk{animation:none}
+  .reveal{opacity:1;translate:none;rotate:none;scale:1}
+  [data-float],[data-float].is-in{translate:none;transform:none;transition:none}
+  .view.is-leaving{opacity:1;translate:none;rotate:none}
+  .next:hover,.tcard:hover,.post-tile:hover,.btn-arrow:hover{transform:none}
+  .next:hover .next__go svg,.btn-arrow:hover .btn-arrow__c svg{transform:none}
+}
+
+/* the same, chosen by hand in Settings */
+html[data-quiet="1"] *,html[data-quiet="1"] *::before,html[data-quiet="1"] *::after{
+  animation-duration:.001ms !important;
+  animation-delay:0ms !important;
+  animation-iteration-count:1 !important;
+  transition-duration:.001ms !important;
+}
+html[data-quiet="1"] .view,html[data-quiet="1"] .stagger>*,html[data-quiet="1"] .dock{animation:none}
+html[data-quiet="1"] .next:hover,html[data-quiet="1"] .tcard:hover,html[data-quiet="1"] .btn-arrow:hover{transform:none}
+html[data-quiet="1"] .reveal{opacity:1;translate:none;rotate:none;scale:1}
+html[data-quiet="1"] [data-float]{translate:none;transform:none;transition:none}
+html[data-quiet="1"] .view.is-leaving{opacity:1;translate:none;rotate:none}

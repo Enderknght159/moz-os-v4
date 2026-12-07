@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#F1F0EC" />
+<title>MOZ OS v4 — مساحة الحملة</title>
+<script src="lock.js"></script>
+<link rel="stylesheet" href="fonts/fonts.css" />
+<link rel="stylesheet" href="assets/base.css" />
+<link rel="stylesheet" href="assets/components.css" />
+<link rel="stylesheet" href="assets/forms.css" />
+<link rel="stylesheet" href="assets/screens.css" />
+<link rel="stylesheet" href="assets/v4.css" />
+<link rel="stylesheet" href="assets/motion.css" />
+</head>
+<body>
+  <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <linearGradient id="specGrad" gradientUnits="userSpaceOnUse" x1="3" y1="12" x2="21" y2="12">
+        <stop offset="0" stop-color="#1F6B5B"/><stop offset=".28" stop-color="#7FB03C"/>
+        <stop offset=".5" stop-color="#EFC53C"/><stop offset=".7" stop-color="#EF652F"/>
+        <stop offset=".86" stop-color="#DE3A6B"/><stop offset="1" stop-color="#8457F5"/>
+      </linearGradient>
+      <linearGradient id="specGradR" gradientUnits="userSpaceOnUse" x1="21" y1="12" x2="3" y2="12">
+        <stop offset="0" stop-color="#1F6B5B"/><stop offset=".28" stop-color="#7FB03C"/>
+        <stop offset=".5" stop-color="#EFC53C"/><stop offset=".7" stop-color="#EF652F"/>
+        <stop offset=".86" stop-color="#DE3A6B"/><stop offset="1" stop-color="#8457F5"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <div class="grain" aria-hidden="true"></div>
+
+  <div class="app" id="app">
+    <aside class="rail" id="rail" aria-label="التنقل"></aside>
+    <div class="page">
+      <header class="topbar" id="topbar"></header>
+      <main class="main" id="main" tabindex="-1"></main>
+    </div>
+    <div class="dock" id="dock"></div>
+  </div>
+
+  <div class="overlay" id="overlayRoot"></div>
+  <div class="toasts" id="toastRoot" role="status" aria-live="polite"></div>
+
+  <noscript><p style="padding:32px;font:400 16px/1.6 system-ui">هذا النموذج يحتاج JavaScript.</p></noscript>
+
+  <script src="vendor/three.min.js" defer></script>
+  <script src="js/i18n.js" defer></script>
+  <script src="js/brand.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/store.js" defer></script>
+  <script src="js/ui.js" defer></script>
+  <script src="js/forms.js" defer></script>
+  <script src="js/access.js" defer></script>
+  <script src="js/mark3d.js" defer></script>
+  <script src="js/s1-agency.js" defer></script>
+  <script src="js/s2-agency.js" defer></script>
+  <script src="js/s3-client.js" defer></script>
+  <script src="js/s4-shared.js" defer></script>
+  <script src="js/v4-core.js" defer></script>
+  <script src="js/v4-today.js" defer></script>
+  <script src="js/v4-content.js" defer></script>
+  <script src="js/v4-calendar.js" defer></script>
+  <script src="js/v4-plan.js" defer></script>
+  <script src="js/v4-reports.js" defer></script>
+  <script src="js/v4-requests.js" defer></script>
+  <script src="js/v4-money.js" defer></script>
+  <script src="js/v4-team.js" defer></script>
+  <script src="js/v4-clients.js" defer></script>
+  <script src="js/v4-fallback.js" defer></script>
+</body>
+</html>

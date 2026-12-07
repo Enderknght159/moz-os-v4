@@ -1,0 +1,419 @@
+/* ============================================================
+   MOZ OS v3 — forms
+   Form.* primitives. Every class is prefixed f- so nothing here
+   collides with .field / .input / .seg in components.css.
+   Tokens only: no new colour, no gradient, no shadow beyond .sheet.
+   Logical properties only. 44px is the floor for every target.
+   ============================================================ */
+
+/* ---------------- field shell ---------------- */
+.f-field{display:flex;flex-direction:column;gap:var(--s2);min-width:0}
+.f-label{
+  display:flex;align-items:baseline;gap:var(--s2);
+  font-size:12.5px;line-height:1.4;color:var(--ink-soft);
+}
+.f-label__opt{font-size:11.5px;color:var(--ink-faint);font-weight:400}
+.f-hint{margin:0;font-size:12px;line-height:1.45;color:var(--ink-faint)}
+.f-meta{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3)}
+.f-meta--end{justify-content:flex-end}
+.f-meta__n{
+  font-family:var(--font-num);font-variant-numeric:tabular-nums;
+  direction:ltr;unicode-bidi:isolate;font-size:11.5px;color:var(--ink-faint);
+}
+
+/* the one error line. always in the DOM, hidden until it is true. */
+.f__err{
+  display:flex;align-items:flex-start;gap:6px;margin:0;
+  font-size:12.5px;line-height:1.45;color:var(--red);
+}
+.f__err[hidden]{display:none}
+.f__err svg{width:14px;height:14px;flex:none;margin-block-start:2px}
+
+/* ---------------- text / textarea ---------------- */
+.f-ctl{
+  height:52px;width:100%;min-width:0;
+  padding:0 2px;background:transparent;border:0;border-block-end:1px solid var(--line);
+  border-radius:0;font-size:17px;line-height:1.4;color:var(--ink);
+  transition:border-color var(--d-1) var(--e-out);
+}
+.f-ctl::placeholder{color:var(--ink-faint)}
+.f-ctl:focus{outline:none;border-block-end-color:var(--ink)}
+.f-ctl:focus-visible{border-radius:10px;outline:2px solid var(--violet);outline-offset:4px}
+.f-ctl--ta{height:auto;min-height:108px;padding-block:14px;resize:vertical}
+.f-ctl--pre{padding-inline-start:26px}
+.f-wrap{position:relative;display:flex;align-items:center;min-width:0}
+.f-wrap .f-ctl{flex:1}
+.f-wrap__pre{
+  position:absolute;inset-inline-start:2px;inset-block-start:50%;
+  transform:translateY(-50%);font-size:15px;color:var(--ink-faint);
+  pointer-events:none;
+}
+.f-ltr{direction:ltr;unicode-bidi:isolate}
+html[dir="rtl"] .f-ltr{text-align:right}
+html[dir="ltr"] .f-ltr{text-align:left}
+.f-field.is-err .f-ctl{border-block-end-color:var(--red)}
+.f-field.is-err .f-seg,.f-field.is-err .f-chips{box-shadow:inset 0 0 0 1px var(--red)}
+
+/* ---------------- segmented ---------------- */
+.f-seg{
+  display:flex;gap:var(--s1);padding:5px;border-radius:var(--r-full);
+  background:var(--paper-2);width:fit-content;max-width:100%;
+  overflow-x:auto;overflow-y:hidden;
+  scrollbar-width:none;
+}
+.f-seg::-webkit-scrollbar{display:none}
+.f-seg__b{
+  min-height:44px;padding:0 18px;border-radius:var(--r-full);flex:none;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  font-size:13px;color:var(--ink-soft);white-space:nowrap;
+  transition:background-color var(--d-1) var(--e-out),color var(--d-1) var(--e-out),transform var(--d-1) var(--e-out);
+}
+.f-seg__b:hover{color:var(--ink)}
+.f-seg__b:active{transform:scale(.98)}
+.f-seg__b[aria-pressed="true"]{background:var(--ink);color:var(--on-dark)}
+.f-seg__b[aria-pressed="true"]:hover{color:var(--on-dark)}
+
+/* ---------------- combobox + date + money share a frame ---------------- */
+.f-combo{position:relative;min-width:0}
+.f-combo .f-ctl{padding-inline-end:34px}
+.f-combo__btn,.f-date__ico{
+  position:absolute;inset-inline-end:0;inset-block-start:50%;
+  transform:translateY(-50%);
+  width:44px;height:44px;display:grid;place-items:center;
+  color:var(--ink-faint);border-radius:50%;
+}
+.f-combo__btn{transition:background-color var(--d-1) var(--e-out),color var(--d-1) var(--e-out)}
+.f-combo__btn:hover{background:var(--paper-2);color:var(--ink)}
+.f-date__ico{pointer-events:none;width:38px}
+.f-i{width:16px;height:16px;flex:none}
+
+/* ---------------- popover (listbox + calendar) ---------------- */
+.f-pop,.f-cal{
+  position:fixed;z-index:73;
+  background:var(--paper);color:var(--ink);
+  border-radius:var(--r-m);
+  box-shadow:inset 0 0 0 1px var(--line);
+  overflow:hidden;
+}
+.f-pop{max-height:min(46dvh,290px);display:flex;flex-direction:column}
+.f-list{display:flex;flex-direction:column;gap:2px;padding:var(--s1);overflow:auto;min-height:0}
+.f-opt{
+  min-height:44px;width:100%;padding:8px var(--s3);border-radius:var(--r-s);
+  display:flex;align-items:center;gap:var(--s3);
+  font-size:14px;line-height:1.35;color:var(--ink);text-align:start;
+  transition:background-color var(--d-1) var(--e-out),color var(--d-1) var(--e-out);
+}
+.f-opt:hover,.f-opt.is-active{background:var(--paper-2)}
+.f-opt__l{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.f-opt__meta{
+  margin-inline-start:auto;flex:none;font-size:11.5px;color:var(--ink-faint);
+  white-space:nowrap;
+}
+.f-opt[aria-selected="true"]{background:var(--ink);color:var(--on-dark)}
+.f-opt[aria-selected="true"]:hover{background:var(--ink-2)}
+.f-opt[aria-selected="true"] .f-opt__meta{color:var(--on-dark-soft)}
+.f-opt--create{color:var(--violet);font-weight:600;gap:8px}
+.f-opt--create span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.f-list__empty{padding:var(--s3);font-size:12.5px;color:var(--ink-faint);text-align:center}
+
+/* ---------------- calendar popover ---------------- */
+.f-cal{
+  width:min(352px,calc(100vw - 24px));
+  padding:var(--s4);
+  display:flex;flex-direction:column;gap:var(--s3);
+  border-radius:var(--r-l);
+}
+.f-cal__head{display:flex;align-items:center;justify-content:space-between;gap:var(--s2)}
+.f-cal__m{flex:1;min-width:0;text-align:center;font-size:14px;font-weight:600;line-height:1.3}
+.f-cal__nav{
+  width:44px;height:44px;border-radius:50%;flex:none;
+  display:grid;place-items:center;color:var(--ink-soft);
+  transition:background-color var(--d-1) var(--e-out),color var(--d-1) var(--e-out);
+}
+.f-cal__nav:hover{background:var(--paper-2);color:var(--ink)}
+html[dir="rtl"] .f-cal__nav svg{transform:scaleX(-1)}
+.f-cal__grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.f-cal__w{font-size:10.5px;color:var(--ink-faint);text-align:center;padding-block-end:var(--s1)}
+.f-cal__d{
+  min-height:44px;min-width:44px;border-radius:var(--r-s);
+  display:grid;place-items:center;
+  font-family:var(--font-num);font-variant-numeric:tabular-nums;
+  font-size:13px;color:var(--ink-soft);
+  transition:background-color var(--d-1) var(--e-out),color var(--d-1) var(--e-out);
+}
+.f-cal__d[data-iso]:hover{background:var(--paper-2);color:var(--ink)}
+.f-cal__d--out{pointer-events:none;min-width:0}
+.f-cal__d--today{box-shadow:inset 0 0 0 2px var(--violet);color:var(--ink)}
+.f-cal__d--sel,.f-cal__d--sel:hover{background:var(--ink);color:var(--on-dark)}
+.f-cal__d:disabled{opacity:.28;cursor:not-allowed;background:transparent}
+.f-presets{
+  display:flex;gap:var(--s1);padding-block-start:var(--s3);
+  border-block-start:1px solid var(--line);
+}
+.f-preset{
+  flex:1;min-height:44px;padding:0 10px;border-radius:var(--r-full);
+  font-size:12.5px;color:var(--ink-soft);white-space:nowrap;
+  transition:background-color var(--d-1) var(--e-out),color var(--d-1) var(--e-out);
+}
+.f-preset:hover{background:var(--paper-2);color:var(--ink)}
+
+/* ---------------- money ---------------- */
+.f-money .f-ctl{padding-inline-end:58px}
+.f-money__cur{
+  position:absolute;inset-inline-end:2px;inset-block-start:50%;
+  transform:translateY(-50%);
+  font-family:var(--font-num);font-size:11.5px;letter-spacing:.06em;
+  color:var(--ink-faint);pointer-events:none;
+}
+.f-quick{display:flex;flex-wrap:wrap;gap:var(--s1)}
+.f-quick__b{
+  min-height:44px;padding:0 14px;border-radius:var(--r-full);
+  font-size:12.5px;color:var(--ink-soft);
+  box-shadow:inset 0 0 0 1px var(--line);
+  transition:background-color var(--d-1) var(--e-out),color var(--d-1) var(--e-out);
+}
+.f-quick__b:hover{background:var(--paper-2);color:var(--ink)}
+
+/* ---------------- stepper ---------------- */
+.f-stepper-wrap{display:flex;justify-content:flex-start}
+.f-stepper{
+  display:inline-flex;align-items:center;gap:var(--s1);
+  padding:3px;border-radius:var(--r-full);background:var(--paper-2);
+}
+.f-step__b{
+  width:44px;height:44px;border-radius:50%;flex:none;
+  display:grid;place-items:center;color:var(--ink);
+  transition:background-color var(--d-1) var(--e-out),transform var(--d-1) var(--e-out);
+}
+.f-step__b:hover{background:var(--paper-3)}
+.f-step__b:active{transform:scale(.94)}
+.f-step__b:disabled{opacity:.35;cursor:not-allowed;background:transparent}
+.f-step__v{
+  min-width:56px;padding-inline:6px;text-align:center;
+  font-family:var(--font-num);font-variant-numeric:tabular-nums;
+  font-size:17px;direction:ltr;unicode-bidi:isolate;
+}
+
+/* ---------------- chips ---------------- */
+.f-chips{display:flex;flex-wrap:wrap;gap:var(--s1)}
+.f-chip{
+  min-height:44px;padding:0 14px;border-radius:var(--r-full);
+  display:inline-flex;align-items:center;gap:8px;min-width:44px;
+  font-size:13px;color:var(--ink-soft);
+  box-shadow:inset 0 0 0 1px var(--line);
+  transition:background-color var(--d-1) var(--e-out),color var(--d-1) var(--e-out),transform var(--d-1) var(--e-out);
+}
+.f-chip:hover{background:var(--paper-2);color:var(--ink)}
+.f-chip:active{transform:scale(.98)}
+.f-chip[aria-pressed="true"]{background:var(--ink);color:var(--on-dark);box-shadow:none}
+.f-chip[aria-pressed="true"]:hover{background:var(--ink-2);color:var(--on-dark)}
+.f-chip[aria-disabled="true"]{opacity:.42;cursor:not-allowed}
+.f-chip:has(.f-chip__av){padding-inline-start:6px}
+.f-chip__av{
+  width:30px;height:30px;border-radius:50%;flex:none;
+  display:grid;place-items:center;
+  background:var(--paper-3);color:var(--ink);
+  font-size:11px;font-weight:600;line-height:1;
+}
+.f-chip[aria-pressed="true"] .f-chip__av{background:var(--on-dark);color:var(--ink)}
+
+/* ---------------- toggle ---------------- */
+.f-toggle{
+  display:flex;align-items:center;justify-content:space-between;gap:var(--s4);
+  width:100%;min-height:52px;text-align:start;border-radius:var(--r-s);
+}
+.f-toggle__s{font-size:13.5px;color:var(--ink-soft)}
+.f-toggle__track{
+  position:relative;width:52px;height:32px;flex:none;border-radius:var(--r-full);
+  background:var(--paper-3);
+  transition:background-color var(--d-2) var(--e-out);
+}
+.f-toggle__track::after{
+  content:"";position:absolute;inset-block-start:3px;inset-inline-start:3px;
+  width:26px;height:26px;border-radius:50%;background:var(--on-dark);
+  transition:transform var(--d-2) var(--e-out);
+}
+.f-toggle[aria-checked="true"] .f-toggle__track{background:var(--ink)}
+.f-toggle[aria-checked="true"] .f-toggle__track::after{transform:translateX(-20px)}
+html[dir="ltr"] .f-toggle[aria-checked="true"] .f-toggle__track::after{transform:translateX(20px)}
+
+/* ---------------- dropzone ---------------- */
+.f-drop{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s2);
+  min-height:120px;padding:var(--s4);border-radius:var(--r-m);
+  background:var(--paper-2);text-align:center;cursor:pointer;
+  transition:background-color var(--d-1) var(--e-out),box-shadow var(--d-1) var(--e-out);
+}
+.f-drop:hover{background:var(--paper-3)}
+.f-drop.is-over{background:var(--paper-3);box-shadow:inset 0 0 0 2px var(--violet)}
+.f-drop.is-filled{min-height:72px;flex-direction:row;gap:var(--s3);justify-content:flex-start;text-align:start}
+.f-drop__ico{width:44px;height:44px;display:grid;place-items:center;color:var(--ink-faint)}
+.f-drop__ico .f-i{width:22px;height:22px}
+.f-drop__t{font-size:13px;color:var(--ink-soft)}
+.f-drop__f{
+  display:flex;align-items:center;gap:var(--s3);width:100%;
+  padding:2px var(--s2) 2px var(--s3);border-radius:var(--r-s);background:var(--paper);
+}
+.f-drop__f[hidden]{display:none}
+.f-drop__n{flex:1;min-width:0;font-size:13px;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.f-drop__s{flex:none;font-family:var(--font-num);font-size:11.5px;color:var(--ink-faint);direction:ltr;unicode-bidi:isolate}
+.f-drop__x{
+  width:44px;height:44px;flex:none;border-radius:50%;
+  display:grid;place-items:center;color:var(--ink-soft);
+  transition:background-color var(--d-1) var(--e-out),color var(--d-1) var(--e-out);
+}
+.f-drop__x:hover{background:var(--paper-2);color:var(--ink)}
+
+/* ---------------- sheet body: one column, stepped at 6 ---------------- */
+.f-form{display:flex;flex-direction:column;gap:var(--s5)}
+.f-steps{display:flex;flex-direction:column;gap:var(--s5)}
+.f-steps__label{
+  display:flex;align-items:baseline;gap:6px;
+  font-size:11.5px;color:var(--ink-faint);
+}
+.f-step{display:flex;flex-direction:column;gap:var(--s5)}
+.f-step[hidden]{display:none !important}
+.f-stepnav{display:flex;justify-content:space-between;gap:var(--s3);padding-block-start:var(--s2)}
+.f-stepnav [hidden],.sheet__foot [data-f-submit][hidden]{display:none !important}
+.f-note{
+  margin-block-start:var(--s4);padding:var(--s3);
+  border-radius:var(--r-m);background:var(--paper-2);
+  font-size:12.5px;line-height:1.5;color:var(--ink-soft);
+}
+.sheet.f-sheet--sm{width:min(92vw,480px)}
+.sheet.f-sheet--md{width:min(92vw,640px)}
+.sheet.f-sheet--lg{width:min(94vw,900px)}
+.f-confirm__b{
+  margin-block-end:var(--s4);
+  font-size:15px;line-height:1.6;color:var(--ink-soft);
+}
+
+/* ghost danger: the ring and the word carry it, never a filled red block */
+.btn.f-ghost-danger{
+  background:transparent;color:var(--red);
+  box-shadow:inset 0 0 0 1px var(--red);
+}
+.btn.f-ghost-danger:hover{background:var(--paper-2);color:var(--red)}
+.btn.f-ghost-danger:disabled{opacity:.4;cursor:not-allowed}
+/* destructive but low-emphasis: the word carries it, no ring */
+.btn.f-text-danger{background:transparent;color:var(--red);box-shadow:none;padding-inline:0}
+.btn.f-text-danger:hover{background:transparent;color:#8B2110}
+
+/* ---------------- undo toast ---------------- */
+/* a quiet confirmation in the dock's footprint; the dock hides while it shows */
+.toast.f-undo{
+  padding:4px;padding-inline-start:18px;gap:var(--s3);pointer-events:auto;
+  background:var(--paper);color:var(--ink);
+  box-shadow:inset 0 0 0 1px var(--line);
+}
+body.f-undo-on .dock{visibility:hidden;pointer-events:none}
+.f-undo__b{
+  min-height:44px;padding:0 16px;border-radius:var(--r-full);flex:none;
+  background:transparent;color:var(--violet);font-size:13px;font-weight:600;
+  box-shadow:inset 0 0 0 1px var(--line);
+  transition:background-color var(--d-1) var(--e-out);
+}
+.f-undo__b:hover{background:var(--paper-2)}
+
+/* ---------------- bulk bar (replaces the dock, same footprint) ---------------- */
+body.f-bulk-on .dock{visibility:hidden;pointer-events:none}
+.f-bulk{
+  position:fixed;z-index:41;
+  inset-block-end:24px;inset-inline-end:calc(var(--gutter) - 8px);
+  display:inline-flex;align-items:center;gap:var(--s2);
+  min-height:60px;max-width:calc(100vw - 36px);
+  padding:8px;padding-inline-start:20px;
+  border-radius:var(--r-full);
+  background:var(--ink);color:var(--on-dark);
+  animation:fBulkIn var(--d-3) var(--e-out);
+}
+@keyframes fBulkIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.f-bulk__n{
+  display:flex;align-items:center;gap:6px;
+  font-size:12.5px;color:var(--on-dark-soft);white-space:nowrap;
+}
+.f-bulk__n b{font-family:var(--font-num);font-weight:600;color:var(--on-dark);direction:ltr;unicode-bidi:isolate}
+.f-bulk__acts{display:flex;align-items:center;gap:var(--s1);min-width:0}
+.f-bulk__b{
+  display:inline-flex;align-items:center;gap:6px;
+  min-height:44px;padding:0 14px;border-radius:var(--r-full);
+  font-size:13px;color:var(--on-dark);white-space:nowrap;
+  transition:background-color var(--d-1) var(--e-out);
+}
+.f-bulk__b:hover{background:var(--ink-2)}
+.f-bulk__b--danger::before{
+  content:"";width:6px;height:6px;border-radius:50%;flex:none;background:var(--red);
+}
+.f-bulk__x{
+  width:44px;height:44px;flex:none;border-radius:50%;
+  display:grid;place-items:center;color:var(--on-dark-soft);
+  transition:background-color var(--d-1) var(--e-out),color var(--d-1) var(--e-out);
+}
+.f-bulk__x:hover{background:var(--ink-2);color:var(--on-dark)}
+
+/* ---------------- empty (create state) ---------------- */
+.f-empty{
+  display:flex;flex-direction:column;align-items:flex-start;gap:var(--s3);
+  padding:clamp(24px,3vw,40px);border-radius:var(--r-l);background:var(--paper-2);
+}
+.f-empty__t{font-size:1.05rem;font-weight:600;line-height:1.35}
+.f-empty__b{font-size:13.5px;line-height:1.55;color:var(--ink-soft);max-width:44ch}
+
+/* ---------------- inline editor ---------------- */
+.f-inline{
+  min-height:44px;max-width:100%;
+  padding:2px 4px;background:transparent;border:0;
+  border-block-end:1px dashed var(--line);border-radius:0;
+  font-size:inherit;color:inherit;
+  transition:border-color var(--d-1) var(--e-out),background-color var(--d-1) var(--e-out);
+}
+.f-inline:hover{background:var(--paper-2)}
+.f-inline:focus{outline:none;border-block-end:1px solid var(--ink);background:var(--paper-2)}
+.f-inline--num{font-family:var(--font-num);font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+
+/* ---------------- focus: one ring, violet, 2px ---------------- */
+.f-ctl:focus-visible,
+.f-seg__b:focus-visible,
+.f-opt:focus-visible,
+.f-opt:focus,
+.f-cal__d:focus-visible,
+.f-cal__nav:focus-visible,
+.f-preset:focus-visible,
+.f-quick__b:focus-visible,
+.f-chip:focus-visible,
+.f-step__b:focus-visible,
+.f-toggle:focus-visible,
+.f-drop:focus-visible,
+.f-drop__x:focus-visible,
+.f-bulk__b:focus-visible,
+.f-bulk__x:focus-visible,
+.f-undo__b:focus-visible,
+.f-combo__btn:focus-visible,
+.f-inline:focus-visible,
+.f-empty .btn:focus-visible{
+  outline:2px solid var(--violet);outline-offset:2px;
+}
+
+/* ---------------- small screens ---------------- */
+@media (max-width:600px){
+  .f-bulk{
+    inset-inline:12px;inset-inline-end:12px;
+    justify-content:space-between;border-radius:var(--r-l);
+    padding-inline-start:14px;
+  }
+  .f-bulk__b{padding:0 10px}
+  .f-cal{padding:var(--s3)}
+}
+
+/* ---------------- reduced motion ---------------- */
+@media (prefers-reduced-motion:reduce){
+  .f-ctl,.f-seg__b,.f-opt,.f-cal,.f-cal__d,.f-cal__nav,.f-preset,.f-quick__b,
+  .f-chip,.f-chip__av,.f-step__b,.f-toggle__track,.f-toggle__track::after,
+  .f-drop,.f-drop__x,.f-bulk,.f-bulk__b,.f-bulk__x,.f-undo,.f-undo__b,
+  .f-combo__btn,.f-inline,.f-pop{
+    transition:none !important;animation:none !important;
+  }
+  .f-bulk{animation:none !important;transform:none !important}
+  .f-seg__b:active,.f-chip:active,.f-step__b:active{transform:none !important}
+  .f-toggle__track::after{transition:none !important}
+}
