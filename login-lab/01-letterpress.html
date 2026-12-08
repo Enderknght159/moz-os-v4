@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MOZ OS — 01 / LETTERPRESS</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+/* ============================================================
+   01 / LETTERPRESS — The Letterpress Seal
+   Dark field · a paper insert · an engraved MOZ seal.
+   Only chromatic element: the submit arrow.
+   ============================================================ */
+:root{
+  --paper:#F1F0EC; --paper-2:#E8E7E1; --paper-3:#DEDDD6;
+  --sand:#C9CAD9; --ink:#0B0B0B; --ink-2:#141414;
+  --ink-soft:#57564F; --ink-faint:#6B6A63;
+  --on-dark:#F1F0EC; --on-dark-soft:#A9A8A2;
+  --line:rgba(11,11,11,.14);
+  --violet:#7546F0; --lime:#D8FB5A; --red:#C33A26;
+  --spectrum:linear-gradient(90deg,#1F6B5B 0%,#7FB03C 22%,#EFC53C 42%,#EF652F 62%,#DE3A6B 80%,#8457F5 100%);
+  --font-ar:'Alexandria',system-ui,sans-serif;
+  --font-num:'Poppins','Alexandria',system-ui,sans-serif;
+  --e-out:cubic-bezier(.22,.61,.36,1);
+  --e-in:cubic-bezier(.55,.06,.68,.19);
+  --fibre:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8 .24' numOctaves='4' seed='19' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='280' height='280' filter='url(%23n)' opacity='.055'/%3E%3C/svg%3E");
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='.5'/%3E%3C/svg%3E");
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100dvh;display:flex;flex-direction:column;overflow-x:hidden;
+  background:var(--ink);color:var(--on-dark);
+  font-family:var(--font-ar);font-size:16px;line-height:1.6;font-weight:400;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+h1,h2,p{margin:0}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+svg{display:block}
+::selection{background:var(--ink);color:var(--paper)}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{
+  position:fixed;inset-block-start:8px;inset-inline-start:8px;z-index:90;
+  background:var(--paper);color:var(--ink);padding:10px 16px;border-radius:2px;
+  font-size:13px;transform:translateY(-180%);transition:transform .18s var(--e-out);
+}
+.skip:focus{transform:none}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.on-dark :focus-visible{outline-color:var(--lime)}
+
+/* ---------------- dark field ---------------- */
+.ground{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(120% 85% at 16% -6%, #191918 0%, #111110 34%, #0B0B0B 66%),
+    linear-gradient(180deg,#0C0C0B,#0B0B0B);
+}
+.ground::before{
+  content:"";position:absolute;inset:0;background-image:var(--grain);
+  opacity:.05;mix-blend-mode:screen;
+}
+.ground::after{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(70% 60% at 76% 42%, rgba(241,240,236,.035), transparent 70%);
+}
+
+.bar{
+  position:relative;z-index:3;width:100%;max-width:1440px;margin-inline:auto;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:26px clamp(16px,4vw,44px) 0;
+}
+.folio{
+  font-family:var(--font-num);font-size:10px;letter-spacing:.26em;line-height:1;
+  color:rgba(241,240,236,.58);text-transform:uppercase;direction:ltr;unicode-bidi:isolate;
+}
+.back{
+  display:inline-flex;align-items:center;gap:8px;min-height:32px;
+  font-size:12px;color:var(--on-dark-soft);transition:color .16s var(--e-out);
+}
+.back svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.5;
+  stroke-linecap:square;stroke-linejoin:miter;transition:transform .18s var(--e-out)}
+.back:hover{color:var(--on-dark)}
+.back:hover svg{transform:translateX(-3px)}
+.back:focus-visible{outline:2px solid var(--on-dark);outline-offset:4px}
+
+/* ---------------- stage ---------------- */
+.stage{
+  position:relative;z-index:2;flex:1;display:flex;align-items:center;justify-content:center;width:100%;
+  padding:clamp(16px,2.6vw,32px) clamp(14px,4vw,44px) clamp(48px,7vh,84px);
+}
+.grid{
+  width:100%;max-width:1240px;min-width:0;
+  display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,.84fr);
+  gap:clamp(40px,5.6vw,86px);align-items:center;
+}
+
+/* ---------------- the paper insert ---------------- */
+.sheet-col{position:relative;min-width:0;padding-bottom:26px}
+.sheet-frame{position:relative;filter:drop-shadow(0 34px 54px rgba(0,0,0,.58)) drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.sheet{
+  position:relative;isolation:isolate;min-width:0;
+  display:flex;flex-direction:column;
+  min-height:clamp(520px,68vh,640px);padding:clamp(30px,3.4vw,50px);
+  background-color:var(--paper);
+  background-image:var(--fibre);
+  background-blend-mode:multiply;
+  color:var(--ink);
+  transition:opacity .34s linear, transform .55s var(--e-out);
+  will-change:transform,opacity;
+}
+.sheet::before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(90% 62% at 18% 0%, rgba(255,255,255,.6), rgba(255,255,255,0) 64%);
+  mix-blend-mode:soft-light;
+}
+.sheet::after{
+  content:"";position:absolute;inset:0;z-index:4;pointer-events:none;
+  box-shadow:inset 0 0 0 1px rgba(11,11,11,.03), inset 0 -34px 46px -52px rgba(11,11,11,.32);
+}
+.sheet.is-lifting{
+  opacity:0;transform:translateY(-26px) rotate(-.5deg) scale(.988);
+  transition:opacity .3s var(--e-in), transform .5s var(--e-in);
+}
+.ruled{
+  position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.55;
+  background-image:repeating-linear-gradient(180deg,transparent 0 31px,rgba(11,11,11,.05) 31px 32px);
+  -webkit-mask-image:linear-gradient(180deg,transparent 16%,#000 34%,#000 84%,transparent 99%);
+  mask-image:linear-gradient(180deg,transparent 16%,#000 34%,#000 84%,transparent 99%);
+}
+
+.sheet__head{
+  position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;
+  gap:16px;padding-bottom:15px;border-bottom:1px solid rgba(11,11,11,.2);
+}
+.brand{display:flex;align-items:flex-start;gap:7px;color:var(--ink);direction:ltr}
+.brand__mark{height:17px;width:auto}
+.brand__os{
+  font-family:var(--font-num);font-size:7.5px;line-height:1;letter-spacing:.14em;
+  padding-top:1px;color:var(--ink-faint);
+}
+.head-meta{
+  font-family:var(--font-num);font-size:8px;line-height:1.5;letter-spacing:.2em;
+  color:var(--ink-faint);text-transform:uppercase;text-align:end;direction:ltr;unicode-bidi:isolate;
+}
+
+.sheet__views{position:relative;z-index:1;flex:1;display:grid;margin-top:clamp(26px,4vh,44px)}
+.sheet__view{grid-area:1/1;min-width:0}
+#formView{display:flex;flex-direction:column;transition:opacity .16s linear}
+.sheet.is-entered #formView{opacity:0;visibility:hidden;pointer-events:none}
+#enteredView{
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  text-align:center;opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .3s var(--e-out) .05s;
+}
+.sheet.is-entered #enteredView{opacity:1;visibility:visible;pointer-events:auto}
+
+/* printed kicker */
+.kicker{display:flex;align-items:center;gap:13px;margin-bottom:14px;min-width:0}
+.kicker__dot{width:5px;height:5px;flex:none;background:var(--ink);transform:translateY(1px)}
+.kicker h1{
+  font-size:clamp(18px,1.6vw,21px);line-height:1.1;font-weight:600;letter-spacing:.015em;
+  color:var(--ink);white-space:nowrap;
+}
+.kicker__rule{flex:1;height:1px;min-width:12px;background:linear-gradient(90deg,rgba(11,11,11,.32),rgba(11,11,11,.08))}
+.kicker__no{
+  font-family:var(--font-num);font-size:8px;letter-spacing:.22em;color:var(--ink-faint);
+  text-transform:uppercase;white-space:nowrap;direction:ltr;unicode-bidi:isolate;
+}
+.sheet-lede{
+  max-width:52ch;margin:0 0 clamp(24px,4vh,40px);
+  font-size:11.5px;line-height:1.75;color:var(--ink-soft);letter-spacing:.005em;
+}
+
+/* form */
+.form{display:flex;flex-direction:column;flex:1;min-width:0}
+.fields{display:flex;flex-direction:column;gap:clamp(18px,2.6vh,30px)}
+.field{position:relative;min-width:0;border-bottom:1px solid rgba(11,11,11,.28);transition:border-color .18s linear}
+.field::before{
+  content:"";position:absolute;inset-inline:0;bottom:0;height:56px;z-index:0;pointer-events:none;opacity:0;
+  background:linear-gradient(180deg,rgba(11,11,11,0) 0,rgba(11,11,11,.042) 20%,rgba(11,11,11,.012) 68%,rgba(11,11,11,0) 100%);
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 3%,#000 97%,transparent 100%);
+  mask-image:linear-gradient(90deg,transparent 0,#000 3%,#000 97%,transparent 100%);
+  transition:opacity .2s var(--e-out);
+}
+.field::after{
+  content:"";position:absolute;inset-inline:0;bottom:-1px;height:2px;z-index:2;
+  background:var(--ink);transform:scaleX(0);transform-origin:right;
+  transition:transform .26s var(--e-out);
+}
+.field:focus-within{border-color:transparent}
+.field:focus-within::before{opacity:1}
+.field:focus-within::after{transform:scaleX(1)}
+.field__top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:2px}
+.field__lab{font-size:11.5px;line-height:1.3;font-weight:600;color:var(--ink-faint);transition:color .18s linear}
+.field:focus-within .field__lab{color:var(--ink)}
+.field__en{
+  font-family:var(--font-num);font-size:7.5px;line-height:1;letter-spacing:.22em;
+  color:var(--ink-faint);text-transform:uppercase;
+}
+.field input{
+  position:relative;z-index:1;display:block;width:100%;height:56px;
+  border:0;border-radius:0;background:none;outline:none;
+  padding:0 1px 3px;color:var(--ink);caret-color:var(--ink);
+  font-family:var(--font-num);font-size:15px;letter-spacing:.01em;
+  direction:ltr;text-align:left;
+}
+.field input::placeholder{color:#7C7B73;opacity:1}
+.field input:-webkit-autofill{
+  -webkit-box-shadow:inset 0 0 0 60px var(--paper);
+  -webkit-text-fill-color:var(--ink);caret-color:var(--ink);
+}
+.field input::-ms-reveal{display:none}
+
+/* foot / stamp */
+.foot{
+  margin-top:auto;padding-top:clamp(20px,3.2vh,32px);
+  border-top:1px solid rgba(11,11,11,.16);
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+}
+.stamp{
+  display:inline-flex;align-items:center;gap:14px;min-height:62px;text-align:start;
+  border-radius:2px;color:var(--ink);
+}
+.stamp:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.stamp__face-wrap{position:relative;width:62px;height:62px;flex:none}
+.stamp__face{
+  position:relative;z-index:1;width:62px;height:62px;display:grid;place-items:center;
+  background:var(--paper-2);color:var(--ink);
+  border:1px solid rgba(11,11,11,.6);
+  box-shadow:inset 0 0 0 4px var(--paper),inset 0 0 0 5px rgba(11,11,11,.14),0 4px 0 -1px rgba(11,11,11,.16);
+  transform-origin:50% 70%;
+  transition:transform .16s var(--e-out),background-color .16s linear,box-shadow .16s var(--e-out);
+}
+.stamp:hover .stamp__face{background:var(--paper-3);transform:translateY(-1px);box-shadow:inset 0 0 0 4px var(--paper),inset 0 0 0 5px rgba(11,11,11,.14),0 5px 0 -1px rgba(11,11,11,.16)}
+.stamp:active .stamp__face{transform:translateY(2px);box-shadow:inset 0 0 0 4px var(--paper),inset 0 0 0 5px rgba(11,11,11,.14),0 1px 0 -1px rgba(11,11,11,.16)}
+.stamp__arrow{width:29px;height:29px;position:relative;z-index:1}
+.stamp__txt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.stamp__txt b{font-size:14px;font-weight:600;line-height:1.2;letter-spacing:.01em}
+.stamp__txt span{
+  font-family:var(--font-num);font-size:7.5px;line-height:1;letter-spacing:.22em;
+  color:var(--ink-faint);text-transform:uppercase;
+}
+.note{
+  max-width:186px;font-size:10.5px;line-height:1.65;color:var(--ink-faint);
+  border-inline-start:1px solid rgba(11,11,11,.16);padding-inline-start:13px;
+}
+.stamp.is-stamping .stamp__face{animation:stampPress .19s var(--e-in) both}
+@keyframes stampPress{
+  0%{transform:perspective(520px) rotateX(42deg) translateY(-11px) scale(1.07);
+     box-shadow:inset 0 0 0 4px var(--paper),inset 0 0 0 5px rgba(11,11,11,.14),0 16px 0 -6px rgba(11,11,11,.14)}
+  58%{transform:perspective(520px) rotateX(0deg) translateY(2px) scale(.968);
+     box-shadow:inset 0 0 0 4px var(--paper),inset 0 0 0 5px rgba(11,11,11,.14),0 1px 0 -1px rgba(11,11,11,.2)}
+  100%{transform:perspective(520px) rotateX(0deg) translateY(0) scale(1)}
+}
+.ink-ring{
+  position:absolute;inset:3px;z-index:2;border-radius:50%;
+  border:1.5px solid rgba(11,11,11,.5);opacity:0;pointer-events:none;
+}
+.ink-ring + .ink-ring{inset:5px;border-width:1px}
+.stamp.is-ringing .ink-ring{animation:inkRing .66s var(--e-out) both}
+.stamp.is-ringing .ink-ring + .ink-ring{animation-delay:.08s}
+@keyframes inkRing{
+  0%{opacity:.7;transform:scale(.7)}
+  70%{opacity:.22}
+  100%{opacity:0;transform:scale(2.35)}
+}
+
+/* ---------------- role tabs on the paper edge ---------------- */
+.tabs{
+  position:absolute;z-index:5;inset-inline-start:clamp(18px,3vw,34px);bottom:-4px;
+  display:flex;gap:5px;max-width:calc(100% - 26px);
+}
+.tab{
+  display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 11px;
+  background:var(--paper-2);color:var(--ink-soft);
+  border:1px solid rgba(11,11,11,.13);border-top:0;border-radius:0 0 3px 3px;
+  box-shadow:0 9px 13px -11px rgba(0,0,0,.7);
+  font-size:11px;line-height:1;white-space:nowrap;
+  transition:background-color .16s linear,color .16s linear,transform .16s var(--e-out),box-shadow .16s linear;
+}
+.tab__no{
+  font-family:var(--font-num);font-size:7.5px;letter-spacing:.12em;color:var(--ink-faint);
+  direction:ltr;unicode-bidi:isolate;
+}
+.tab:hover{background:var(--paper-3);color:var(--ink);transform:translateY(-1px)}
+.tab:active{transform:translateY(1px)}
+.tab[aria-pressed="true"]{
+  background:var(--paper);color:var(--ink);font-weight:600;
+  border-color:transparent;
+  box-shadow:inset 0 -2px 0 var(--ink);
+}
+.tab[aria-pressed="true"] .tab__no{color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* ---------------- the engraved seal ---------------- */
+.seal-col{
+  display:flex;flex-direction:column;align-items:center;gap:clamp(18px,3vh,34px);min-width:0;
+}
+.seal{
+  position:relative;width:min(100%,440px);aspect-ratio:1;color:var(--sand);
+  transform:perspective(1500px) rotateX(4deg) rotateY(-5deg) rotate(-2deg);
+  animation:sealSettle 1.4s var(--e-out) both;
+}
+@keyframes sealSettle{
+  from{opacity:0;transform:perspective(1500px) rotateX(4deg) rotateY(-5deg) rotate(-4.5deg) translateY(10px)}
+  to{opacity:1;transform:perspective(1500px) rotateX(4deg) rotateY(-5deg) rotate(-2deg)}
+}
+.seal::before{
+  content:"";position:absolute;inset:-4%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 38% 28%, rgba(241,240,236,.05), rgba(241,240,236,0) 62%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05), inset 0 -40px 70px -50px rgba(0,0,0,.8);
+}
+.seal__svg{position:relative;width:100%;height:100%;overflow:visible}
+.seal__ring{fill:none;stroke:rgba(241,240,236,.24);stroke-width:1}
+.seal__ring--thin{stroke:rgba(241,240,236,.15)}
+.seal__ticks{fill:none;stroke:rgba(201,202,217,.5);stroke-width:1.1;stroke-dasharray:1 12.22}
+.seal__trace{
+  fill:none;stroke:rgba(201,202,217,.9);stroke-width:1.2;stroke-linecap:round;
+  stroke-dasharray:100;transform:rotate(-90deg);transform-box:view-box;transform-origin:220px 220px;
+}
+.has-js .seal__trace{stroke-dashoffset:100}
+.seal.is-traced .seal__trace{animation:inkTrace .9s var(--e-out) both}
+@keyframes inkTrace{to{stroke-dashoffset:0}}
+.seal__reg{fill:none;stroke:rgba(241,240,236,.28);stroke-width:1}
+.seal__arc{
+  font-family:var(--font-num);font-size:9.2px;font-weight:500;letter-spacing:.34em;
+  fill:rgba(241,240,236,.62);text-transform:uppercase;
+}
+.seal__mark{filter:drop-shadow(1px 1px 0 rgba(0,0,0,.9)) drop-shadow(-1px -1px 0 rgba(255,255,255,.05))}
+.seal__mark-ghost{fill:rgba(201,202,217,.055);stroke:none}
+.seal__mark-hi{fill:none;stroke:rgba(255,255,255,.12);stroke-width:.6}
+.seal__mark-line{fill:none;stroke:rgba(201,202,217,.84);stroke-width:.62}
+.seal__sub{
+  font-family:var(--font-num);font-size:7.5px;letter-spacing:.32em;
+  fill:rgba(241,240,236,.45);text-transform:uppercase;
+}
+.seal-caption{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.cap-rule{width:26px;height:1px;background:rgba(241,240,236,.22);margin-bottom:2px}
+.cap-en{
+  font-family:var(--font-num);font-size:12.5px;line-height:1.75;font-style:italic;
+  color:rgba(241,240,236,.64);letter-spacing:.005em;
+}
+.cap-en i{display:block;font-style:italic}
+.cap-ar{font-size:10px;line-height:1.6;color:rgba(241,240,236,.55);letter-spacing:.02em}
+
+/* ---------------- entered state (the stamped card) ---------------- */
+.entered{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;min-height:100%;padding-block:8px}
+.stampback{
+  position:relative;display:inline-flex;flex-direction:column;align-items:center;gap:9px;
+  padding:24px 30px 20px;color:var(--ink);background:var(--paper);
+  border:1px solid rgba(11,11,11,.72);
+  box-shadow:inset 0 0 0 4px var(--paper),inset 0 0 0 5px rgba(11,11,11,.32),0 2px 0 rgba(11,11,11,.08);
+  transform:rotate(-1.6deg);opacity:.92;
+  transition:transform .2s var(--e-out),background-color .2s linear,opacity .2s linear;
+}
+.stampback:hover{transform:rotate(0deg);background:var(--paper-2);opacity:1}
+.stampback:active{transform:rotate(0deg) scale(.99)}
+.stampback__o{width:40px;height:40px;opacity:.9}
+.stampback__t{font-size:15px;font-weight:600;line-height:1.35;letter-spacing:.005em}
+.stampback__s{
+  font-family:var(--font-num);font-size:7.5px;letter-spacing:.24em;color:var(--ink-faint);
+  text-transform:uppercase;
+}
+.entered__hint{font-size:10.5px;line-height:1.7;color:var(--ink-faint);max-width:24ch}
+
+/* ---------------- responsive ---------------- */
+@media (max-width:920px){
+  .bar{padding-top:18px}
+  .stage{padding-top:14px;padding-bottom:44px}
+  .grid{grid-template-columns:minmax(0,1fr);gap:26px;max-width:560px}
+  .seal-col{order:-1;flex-direction:row;align-items:center;justify-content:flex-start;gap:18px}
+  .seal{width:136px;flex:none;transform:rotate(-2deg);animation:none}
+  @keyframes sealSettle{from{opacity:0}to{opacity:1}}
+  .seal::before{inset:-6%}
+  .seal-caption{align-items:flex-start;text-align:start;gap:7px}
+  .cap-en{font-size:11px;line-height:1.6}
+  .cap-ar{font-size:9px}
+  .cap-rule{display:none}
+  .sheet-col{padding-bottom:24px}
+  .sheet{min-height:0;padding:24px 22px 26px}
+  .sheet__views{margin-top:22px}
+  .kicker{margin-bottom:12px}
+  .kicker h1{font-size:19px}
+  .sheet-lede{font-size:10.5px;line-height:1.7;margin-bottom:22px;max-width:100%}
+  .fields{gap:18px}
+  .field input{font-size:16px}
+  .foot{padding-top:22px;gap:14px}
+  .note{max-width:100%;border-inline-start:0;padding-inline-start:0;font-size:10px}
+  .tabs{inset-inline-start:14px;bottom:-5px;gap:4px}
+  .tab{height:34px;padding:0 9px;font-size:10.5px;gap:5px}
+  .tab__no{font-size:7px}
+}
+@media (max-width:400px){
+  .folio{font-size:8.5px;letter-spacing:.2em}
+  .back{font-size:11px}
+  .seal{width:112px}
+  .seal-caption .cap-en{font-size:10.5px}
+  .sheet{padding:22px 18px 24px}
+  .tab{font-size:10px;padding:0 8px;gap:4px}
+  .tabs{inset-inline-start:10px}
+  .stamp__face-wrap,.stamp__face{width:58px;height:58px}
+  .stamp__txt b{font-size:13px}
+}
+
+/* ---------------- reduced motion ---------------- */
+@media (prefers-reduced-motion:reduce){
+  .seal{animation:none}
+  .seal.is-traced .seal__trace,
+  .has-js .seal__trace{animation:none;stroke-dashoffset:0}
+  .stamp.is-stamping .stamp__face{animation:none}
+  .stamp.is-ringing .ink-ring{animation:none;opacity:0}
+  .sheet{transition:opacity .18s linear}
+  .sheet.is-lifting{transform:none;opacity:0;transition:opacity .16s linear}
+  .back svg,.back,.tab,.stamp__face,.stampback{transition:none}
+}
+</style>
+</head>
+<body>
+
+<!-- shared mark geometry: the real MOZ wordmark and O -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <g id="mozWord">
+      <polygon points="2.78 71.25 2.78 19.95 10.62 19.95 33.05 57.4 28.94 57.4 51 19.95 58.85 19.95 58.99 71.25 49.83 71.25 49.83 34.1 51.67 34.1 33.05 65.47 28.72 65.47 9.67 34.1 11.87 34.1 11.87 71.25 2.78 71.25"/>
+      <path fill-rule="evenodd" d="M123,55.22a25.76,25.76,0,0,1-5.77,9.5,25.22,25.22,0,0,1-9.21,6,26.74,26.74,0,0,1-9.46,1.69,30.12,30.12,0,0,1-9.84-1.81,30.6,30.6,0,0,1-8.86-4.8,25.9,25.9,0,0,1-6.34-7.23A25.19,25.19,0,0,1,70.09,48.2,26,26,0,0,1,71.62,37,25.86,25.86,0,0,1,77,27.83a26.89,26.89,0,0,1,18.65-8,30.67,30.67,0,0,1,10.33,1.82,30.17,30.17,0,0,1,9.25,5.1,25.51,25.51,0,0,1,6.22,7.54,24.66,24.66,0,0,1,3.16,10.14A26.22,26.22,0,0,1,123,55.22M115.83,53a22.77,22.77,0,0,0,1.4-9,16.85,16.85,0,0,0-3.13-8.49C113,33.76,137.35,5.19,135.53,3.85s-29.59,24.68-31.66,23.94a22.77,22.77,0,0,0-7.09-1.41A19.33,19.33,0,0,0,90,27.56,16.62,16.62,0,0,0,83,32.07a21.21,21.21,0,0,0-4.33,7.4,20.88,20.88,0,0,0-1.26,9.62,18.2,18.2,0,0,0,3.34,8.29C81.92,59,86.43,59.71,85,61.55c-45.89,59.07,3.6,2.2,5.76,3a22.46,22.46,0,0,0,7,1.29,18.69,18.69,0,0,0,6.45-.91,17.17,17.17,0,0,0,7.17-4.43A20.59,20.59,0,0,0,115.83,53"/>
+      <polygon points="130.01 71.25 130.01 64.88 163.14 24.42 164.31 28.01 130.53 28.01 130.53 19.95 172.82 19.95 172.82 26.33 139.69 66.79 138.59 63.2 173.84 63.2 173.84 71.25 130.01 71.25"/>
+    </g>
+    <path id="mozO" fill-rule="evenodd" d="M123,55.22a25.76,25.76,0,0,1-5.77,9.5,25.22,25.22,0,0,1-9.21,6,26.74,26.74,0,0,1-9.46,1.69,30.12,30.12,0,0,1-9.84-1.81,30.6,30.6,0,0,1-8.86-4.8,25.9,25.9,0,0,1-6.34-7.23A25.19,25.19,0,0,1,70.09,48.2,26,26,0,0,1,71.62,37,25.86,25.86,0,0,1,77,27.83a26.89,26.89,0,0,1,18.65-8,30.67,30.67,0,0,1,10.33,1.82,30.17,30.17,0,0,1,9.25,5.1,25.51,25.51,0,0,1,6.22,7.54,24.66,24.66,0,0,1,3.16,10.14A26.22,26.22,0,0,1,123,55.22M115.83,53a22.77,22.77,0,0,0,1.4-9,16.85,16.85,0,0,0-3.13-8.49C113,33.76,137.35,5.19,135.53,3.85s-29.59,24.68-31.66,23.94a22.77,22.77,0,0,0-7.09-1.41A19.33,19.33,0,0,0,90,27.56,16.62,16.62,0,0,0,83,32.07a21.21,21.21,0,0,0-4.33,7.4,20.88,20.88,0,0,0-1.26,9.62,18.2,18.2,0,0,0,3.34,8.29C81.92,59,86.43,59.71,85,61.55c-45.89,59.07,3.6,2.2,5.76,3a22.46,22.46,0,0,0,7,1.29,18.69,18.69,0,0,0,6.45-.91,17.17,17.17,0,0,0,7.17-4.43A20.59,20.59,0,0,0,115.83,53"/>
+  </defs>
+</svg>
+
+<div class="ground" aria-hidden="true"></div>
+<a class="skip on-dark" href="#main">تخطَّ إلى النموذج</a>
+
+<header class="bar">
+  <span class="folio">01 / LETTERPRESS</span>
+  <a class="back" href="./index.html">
+    <span>المعمل</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+  </a>
+</header>
+
+<main id="main" class="stage">
+  <div class="grid">
+
+    <div class="sheet-col">
+      <div class="sheet-frame">
+        <section class="sheet" id="sheet" aria-label="استمارة الدخول">
+          <div class="ruled" aria-hidden="true"></div>
+
+          <div class="sheet__head">
+            <span class="brand">
+              <svg class="brand__mark" viewBox="0 0 176 76" role="img" aria-label="MOZ"><use href="#mozWord" fill="currentColor"/></svg>
+              <span class="brand__os">OS</span>
+            </span>
+            <span class="head-meta">Form / 01<br>Letterpress</span>
+          </div>
+
+          <div class="sheet__views">
+
+            <div class="sheet__view" id="formView">
+              <div class="kicker">
+                <span class="kicker__dot" aria-hidden="true"></span>
+                <h1 id="enterTitle">ادخل.</h1>
+                <span class="kicker__rule" aria-hidden="true"></span>
+                <span class="kicker__no">Entry</span>
+              </div>
+
+              <p class="sheet-lede">مساحة واحدة للحملة: اليوم، المحتوى، الخطة، التقارير، والمال — والنطاق بيدك.</p>
+
+              <form class="form" id="loginForm" novalidate aria-labelledby="enterTitle">
+                <div class="fields">
+                  <div class="field">
+                    <label class="field__top" for="email">
+                      <span class="field__lab">البريد</span>
+                      <span class="field__en">Email</span>
+                    </label>
+                    <input id="email" name="email" type="email" dir="ltr" spellcheck="false"
+                           autocomplete="username" inputmode="email" enterkeyhint="go"
+                           placeholder="noura@moz-agency.com">
+                  </div>
+                  <div class="field">
+                    <label class="field__top" for="password">
+                      <span class="field__lab">كلمة المرور</span>
+                      <span class="field__en">Password</span>
+                    </label>
+                    <input id="password" name="password" type="password" dir="ltr"
+                           autocomplete="current-password" enterkeyhint="go"
+                           placeholder="••••••••">
+                  </div>
+                </div>
+
+                <div class="foot">
+                  <button class="stamp" id="stamp" type="submit" aria-label="دخول">
+                    <span class="stamp__face-wrap">
+                      <span class="ink-ring" aria-hidden="true"></span>
+                      <span class="ink-ring" aria-hidden="true"></span>
+                      <span class="stamp__face">
+                        <svg class="stamp__arrow" viewBox="0 0 24 24" aria-hidden="true">
+                          <defs>
+                            <linearGradient id="specGrad" x1="0" y1="0" x2="1" y2="0">
+                              <stop offset="0" stop-color="#1F6B5B"/>
+                              <stop offset=".22" stop-color="#7FB03C"/>
+                              <stop offset=".42" stop-color="#EFC53C"/>
+                              <stop offset=".62" stop-color="#EF652F"/>
+                              <stop offset=".8" stop-color="#DE3A6B"/>
+                              <stop offset="1" stop-color="#8457F5"/>
+                            </linearGradient>
+                          </defs>
+                          <path d="M21 12H5M11.5 5.5 5 12l6.5 6.5" fill="none" stroke="url(#specGrad)"
+                                stroke-width="2.6" stroke-linecap="butt" stroke-linejoin="miter"/>
+                        </svg>
+                      </span>
+                    </span>
+                    <span class="stamp__txt"><b>دخول</b><span>Enter</span></span>
+                  </button>
+                  <p class="note">دخول تجريبي — بلا كلمة مرور حقيقية.</p>
+                </div>
+              </form>
+            </div>
+
+            <div class="sheet__view" id="enteredView" inert>
+              <div class="entered">
+                <button class="stampback" id="replay" type="button" aria-label="تم الدخول — أعد المحاولة">
+                  <svg class="stampback__o" viewBox="58 2 78 78" aria-hidden="true"><use href="#mozO" fill="currentColor"/></svg>
+                  <span class="stampback__t">تم الدخول — أعد المحاولة</span>
+                  <span class="stampback__s">MOZ OS · Re-enter</span>
+                </button>
+                <p class="entered__hint">اضغط الختم للعودة إلى الاستمارة.</p>
+              </div>
+            </div>
+
+          </div>
+        </section>
+      </div>
+
+      <div class="tabs" role="group" aria-label="الدور التجريبي">
+        <button class="tab" type="button" data-role="owner" aria-pressed="true"><span class="tab__no" aria-hidden="true">01</span><span>مالك الوكالة</span></button>
+        <button class="tab" type="button" data-role="account" aria-pressed="false"><span class="tab__no" aria-hidden="true">02</span><span>مدير الحساب</span></button>
+        <button class="tab" type="button" data-role="client" aria-pressed="false"><span class="tab__no" aria-hidden="true">03</span><span>مدير الجهة</span></button>
+      </div>
+    </div>
+
+    <div class="seal-col">
+      <div class="seal" id="seal" role="img" aria-label="ختم MOZ OS المحفور — إصدار 01">
+        <svg class="seal__svg" viewBox="0 0 440 440" aria-hidden="true" focusable="false">
+          <defs>
+            <path id="sealArc" d="M 44 220 A 176 176 0 0 1 396 220"/>
+          </defs>
+
+          <g class="seal__reg">
+            <path d="M220 3v14M220 423v14M3 220h14M423 220h14"/>
+          </g>
+
+          <circle class="seal__trace" cx="220" cy="220" r="212" pathLength="100"/>
+          <circle class="seal__ring" cx="220" cy="220" r="206"/>
+          <circle class="seal__ticks" cx="220" cy="220" r="202"/>
+          <circle class="seal__ring" cx="220" cy="220" r="194"/>
+
+          <text class="seal__arc">
+            <textPath href="#sealArc" startOffset="50%" text-anchor="middle">MOZ OS · LETTERPRESS No. 01</textPath>
+          </text>
+
+          <circle class="seal__ring seal__ring--thin" cx="220" cy="220" r="172"/>
+
+          <g class="seal__mark">
+            <use href="#mozO" class="seal__mark-ghost" transform="translate(-34.1 112.6) scale(2.62)"/>
+            <use href="#mozO" class="seal__mark-hi" transform="translate(-35.1 111.6) scale(2.62)"/>
+            <use href="#mozO" class="seal__mark-line" transform="translate(-34.1 112.6) scale(2.62)"/>
+          </g>
+
+          <path class="seal__reg" d="M181 338h78"/>
+          <text class="seal__sub" x="220" y="354" text-anchor="middle">Seal · No 01</text>
+        </svg>
+      </div>
+
+      <div class="seal-caption">
+        <span class="cap-rule" aria-hidden="true"></span>
+        <p class="cap-en" dir="ltr"><i>Unleashing potential.</i><i>Creating impact.</i></p>
+        <p class="cap-ar">نظام تشغيل الوكالة</p>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<p class="sr" id="status" role="status" aria-live="polite"></p>
+
+<script>
+(function(){
+  "use strict";
+  var root = document.documentElement;
+  root.classList.add("has-js");
+
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var sheet = document.getElementById("sheet");
+  var enteredView = document.getElementById("enteredView");
+  var form = document.getElementById("loginForm");
+  var stamp = document.getElementById("stamp");
+  var replay = document.getElementById("replay");
+  var email = document.getElementById("email");
+  var status = document.getElementById("status");
+  var timers = [];
+  var busy = false;
+  var entered = false;
+
+  function after(ms, fn){ timers.push(window.setTimeout(fn, ms)); }
+  function clearTimers(){ while(timers.length) window.clearTimeout(timers.pop()); }
+
+  /* ---- deckled edge: a deterministic, hair-fine torn profile ---- */
+  function deckle(el){
+    var w = el.clientWidth, h = el.clientHeight;
+    if (!w || !h) return;
+    var amp = Math.min(1.8, Math.max(1, w * 0.0042));
+    var step = Math.max(18, Math.round(w / 42));
+    var seed = 1337;
+    function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    var pts = [];
+    function edge(x0, y0, x1, y1, horizontal){
+      var len = horizontal ? Math.abs(x1 - x0) : Math.abs(y1 - y0);
+      var n = Math.max(2, Math.round(len / step));
+      for (var i = 0; i < n; i++){
+        var t = i / n;
+        var x = x0 + (x1 - x0) * t;
+        var y = y0 + (y1 - y0) * t;
+        var j = (rnd() - 0.5) * 2 * amp;
+        pts.push(horizontal ? [x, y + j] : [x + j, y]);
+      }
+    }
+    edge(0, 0, w, 0, true);
+    edge(w, 0, w, h, false);
+    edge(w, h, 0, h, true);
+    edge(0, h, 0, 0, false);
+    el.style.clipPath = "polygon(" + pts.map(function(p){
+      return p[0].toFixed(1) + "px " + p[1].toFixed(1) + "px";
+    }).join(",") + ")";
+  }
+
+  if (window.ResizeObserver){
+    var rt = 0;
+    var ro = new ResizeObserver(function(){
+      window.clearTimeout(rt);
+      rt = window.setTimeout(function(){ deckle(sheet); }, 120);
+    });
+    ro.observe(sheet);
+  }
+  deckle(sheet);
+  window.addEventListener("load", function(){ deckle(sheet); });
+
+  /* ---- the seal is traced once ---- */
+  var seal = document.getElementById("seal");
+  window.setTimeout(function(){ seal.classList.add("is-traced"); }, reduce ? 0 : 220);
+
+  /* ---- roles ---- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll("[data-role]"));
+  tabs.forEach(function(tab){
+    tab.addEventListener("click", function(){
+      tabs.forEach(function(t){ t.setAttribute("aria-pressed", String(t === tab)); });
+    });
+  });
+
+  /* ---- submit → stamp → ink ring → lift → entered ---- */
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    if (busy || entered) return;
+    busy = true;
+    clearTimers();
+
+    if (!reduce){
+      stamp.classList.remove("is-ringing");
+      void stamp.offsetWidth;
+      stamp.classList.add("is-ringing", "is-stamping");
+    }
+
+    after(reduce ? 40 : 220, function(){
+      sheet.classList.add("is-lifting");
+    });
+
+    after(reduce ? 150 : 620, function(){
+      entered = true;
+      busy = false;
+      sheet.classList.add("is-entered");
+      sheet.classList.remove("is-lifting");
+      stamp.classList.remove("is-stamping");
+      form.inert = true;
+      enteredView.inert = false;
+      status.textContent = "تم الدخول — أعد المحاولة";
+      if (!reduce){
+        after(700, function(){ stamp.classList.remove("is-ringing"); });
+      }
+      try { replay.focus({ preventScroll: true }); }
+      catch (_) { replay.focus(); }
+    });
+  });
+
+  /* ---- replay ---- */
+  replay.addEventListener("click", function(){
+    if (busy || !entered) return;
+    busy = true;
+    clearTimers();
+
+    sheet.classList.add("is-lifting");
+
+    after(reduce ? 180 : 260, function(){
+      entered = false;
+      busy = false;
+      sheet.classList.remove("is-entered", "is-lifting", "is-stamping");
+      form.inert = false;
+      enteredView.inert = true;
+      status.textContent = "تمت العودة إلى الاستمارة";
+      try { email.focus({ preventScroll: true }); }
+      catch (_) { email.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -15,6 +15,10 @@
   let pointer = { x: 0, y: 0 }, target = { x: 0, y: 0 };
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* initial facing, in radians. Geometry, depth and material never change —
+     only these three angles, plus how far the pointer may turn them. */
+  const ROT = Object.assign({ x: -0.08, y: -0.26, z: 0.015, gain: 1 }, window.MOZ_MARK_ROT || {});
+
   const R_OUT = 27.4;      // ring outer radius
   const R_IN = 22.8;       // ring inner radius
   const TIP_A = { x: -31.8, y: -42.3 };
@@ -309,7 +313,7 @@
     const bodies = buildBodies();
     const mat = material();
     group.add(new THREE.Mesh(bodies.ring, mat), new THREE.Mesh(bodies.slash, mat));
-    group.rotation.set(-0.08, -0.26, 0.015);
+    group.rotation.set(ROT.x, ROT.y, ROT.z);
     scene.add(group);
 
     resize();
@@ -323,8 +327,8 @@
 
   function onMove(e) {
     const w = window.innerWidth || 1, h = window.innerHeight || 1;
-    target.x = (e.clientX / w - 0.5) * 0.42;
-    target.y = (e.clientY / h - 0.5) * 0.26;
+    target.x = (e.clientX / w - 0.5) * 0.42 * ROT.gain;
+    target.y = (e.clientY / h - 0.5) * 0.26 * ROT.gain;
   }
 
   function fit() {
@@ -358,8 +362,8 @@
     const t = clock.getElapsedTime();
     pointer.x += (target.x - pointer.x) * 0.045;
     pointer.y += (target.y - pointer.y) * 0.045;
-    group.rotation.y = -0.26 + pointer.x + Math.sin(t * 0.24) * 0.08;
-    group.rotation.x = -0.08 + pointer.y + Math.sin(t * 0.19 + 1.1) * 0.03;
+    group.rotation.y = ROT.y + pointer.x + Math.sin(t * 0.24) * 0.08;
+    group.rotation.x = ROT.x + pointer.y + Math.sin(t * 0.19 + 1.1) * 0.03;
     group.position.y = Math.sin(t * 0.5) * 0.045;
     renderer.render(scene, camera);
     raf = requestAnimationFrame(loop);
@@ -382,6 +386,13 @@
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('resize', resize);
       if (renderer) { renderer.dispose(); renderer = null; }
+    },
+    /* one clean frame as a PNG, for motion-trail copies: render first, read
+       in the same task, so no preserveDrawingBuffer is needed */
+    snapshot() {
+      if (!renderer || !alive) return '';
+      renderer.render(scene, camera);
+      try { return host().toDataURL('image/png'); } catch (e) { return ''; }
     },
     /* read-only QA probe: how close the diagonal gets to the logo centre,
        and how tightly each ring end closes on its spike base */
