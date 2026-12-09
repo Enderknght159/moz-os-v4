@@ -4,15 +4,15 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>MOZ OS — ادخل. / Paper Iris</title>
-<meta name="color-scheme" content="light" />
+<meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
 <link rel="stylesheet" href="../fonts/fonts.css" />
 <style>
 /* ============================================================
    05 — PAPER IRIS
-   A sheet of paper with one die-cut. The dark stage exists only
-   through the aperture; the paper is the whole page, the ink is
-   the form, the only spectrum is the arrow.
+   A black room with one graphite object in it. The mark is the
+   whole composition — oversized, lit, and it turns under the
+   pointer. The ink is the form, the only spectrum is the arrow.
    ============================================================ */
 
 @property --iris{
@@ -21,7 +21,7 @@
   initial-value:0px;
 }
 :root{
-  /* black screen, paper only where the mark sits */
+  /* a black room: one ink, one sand, one lime, and the mark's own steel */
   --paper:#000;
   --paper-2:#141414;
   --paper-3:#1D1D1C;
@@ -44,10 +44,14 @@
   --e-iris:cubic-bezier(.76,0,.24,1);
   --d-1:120ms;
 
-  /* the die-cut */
-  --hx:27%;
-  --hy:46dvh;
-  --hole:clamp(320px,52vmin,600px);
+  /* the mark: a wide transparent box. The shape is sized by HEIGHT, so the
+     whole silhouette — ring and both spike tips — stays inside the viewport
+     top and bottom; only the left/right edges may bleed. */
+  --mark:clamp(520px, 130vh, 1500px);
+  --markw:calc(var(--mark) * 2.2);
+  --hx:clamp(110px, 21.5vw, 360px);
+  --hy:50dvh;
+  --hole:calc(var(--mark) * .3);
   --px:0px;
   --py:0px;
 
@@ -73,7 +77,7 @@ input{font:inherit;color:inherit}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
 /* ------------------------------------------------------------
-   paper
+   the page
    ------------------------------------------------------------ */
 .lab{position:relative;min-height:100dvh;isolation:isolate}
 
@@ -81,9 +85,7 @@ input{font:inherit;color:inherit}
   position:fixed;inset:0;z-index:10;
   overflow:hidden;
   background:
-    radial-gradient(120% 120% at 50% 44%, rgba(0,0,0,0) 52%, rgba(0,0,0,.55) 100%),
-    radial-gradient(110% 90% at 80% 4%, rgba(241,240,236,.055) 0%, rgba(241,240,236,0) 44%),
-    radial-gradient(80% 80% at 22% 66%, rgba(201,202,217,.06) 0%, rgba(201,202,217,0) 62%),
+    radial-gradient(125% 125% at 44% 46%, rgba(0,0,0,0) 44%, rgba(0,0,0,.72) 100%),
     var(--paper);
   transform:translate3d(var(--px),var(--py),0);
   transition:transform .55s var(--e-out), opacity .55s var(--e-out) .12s;
@@ -91,16 +93,61 @@ input{font:inherit;color:inherit}
 }
 .sheet::before{
   content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
-  background:
-    radial-gradient(90% 70% at 18% 10%, rgba(241,240,236,.05), transparent 60%),
-    linear-gradient(180deg, rgba(241,240,236,.02), transparent 18%);
+  background:linear-gradient(180deg, rgba(241,240,236,.028), transparent 16%);
 }
 .sheet__wash{
   position:absolute;inset:0;z-index:1;pointer-events:none;
-  background:rgba(241,240,236,.045);
+  background:rgba(117,70,240,.055);
   opacity:0;transition:opacity .28s var(--e-out);
 }
 .lab.is-focus .sheet__wash{opacity:1}
+
+/* ambient light — large, slow, and it leans with the cursor */
+.glowfield{
+  position:absolute;inset:-18%;z-index:1;pointer-events:none;
+  mix-blend-mode:screen;
+  animation:ambient 44s ease-in-out infinite alternate;
+}
+.glow{
+  position:absolute;border-radius:50%;filter:blur(72px);
+  transition:transform .8s var(--e-out);
+  will-change:transform;
+}
+/* the halo that lifts the mark off the black: a lit bore plus a broad
+   low-alpha aureole, so the black-steel silhouette keeps its edge */
+.glow--violet{
+  width:calc(var(--mark) * 1.12);aspect-ratio:1;
+  left:var(--hx);top:var(--hy);
+  margin-left:calc(var(--mark) * -.56);margin-top:calc(var(--mark) * -.56);
+  background:radial-gradient(circle,
+    rgba(117,70,240,.30) 0%,
+    rgba(117,70,240,.125) 26%,
+    rgba(117,70,240,.075) 44%,
+    rgba(117,70,240,.032) 60%,
+    rgba(117,70,240,.012) 72%,
+    rgba(117,70,240,0) 84%);
+  transform:translate3d(var(--g1x,0px),var(--g1y,0px),0);
+}
+.glow--lime{
+  width:40vw;aspect-ratio:1;left:54%;bottom:-12%;
+  background:radial-gradient(circle, rgba(216,251,90,.18) 0%, rgba(216,251,90,.055) 44%, rgba(216,251,90,0) 72%);
+  transform:translate3d(var(--g2x,0px),var(--g2y,0px),0);
+}
+.glow--sand{
+  width:56vw;aspect-ratio:1;left:56%;top:-14%;
+  background:radial-gradient(circle, rgba(201,202,217,.2) 0%, rgba(201,202,217,.06) 46%, rgba(201,202,217,0) 74%);
+  transform:translate3d(var(--g3x,0px),var(--g3y,0px),0);
+}
+/* a second violet, low and to the left: depth under the mark */
+.glow--violet-b{
+  width:52vw;aspect-ratio:1;left:-8%;top:58%;
+  background:radial-gradient(circle, rgba(117,70,240,.24) 0%, rgba(117,70,240,.07) 46%, rgba(117,70,240,0) 74%);
+  transform:translate3d(var(--g4x,0px),var(--g4y,0px),0);
+}
+@keyframes ambient{
+  from{transform:translate3d(0,0,0) scale(1)}
+  to{transform:translate3d(-3.5%,2.5%,0) scale(1.06)}
+}
 
 /* the screen's own tooth */
 .grain{
@@ -123,6 +170,7 @@ input{font:inherit;color:inherit}
   grid-template-columns:minmax(0,440px) minmax(0,1fr);
   align-items:center;
   padding:clamp(76px,10vh,116px) clamp(24px,5vw,72px) clamp(34px,6vh,64px);
+  transition:opacity .5s var(--e-out), visibility 0s;
 }
 
 .form-col{
@@ -171,72 +219,55 @@ input{font:inherit;color:inherit}
 .folio__link:hover::after,.folio__link:focus-visible::after{transform:scaleX(1)}
 .folio__link:hover{color:var(--ink)}
 
+/* the folio sits on the black page in light ink */
 .skip{
   position:fixed;z-index:100;top:10px;left:12px;
-  background:var(--ink);color:#000;
+  background:var(--ink);color:#0B0B0B;
   padding:10px 16px;border-radius:999px;font-size:12.5px;
   transform:translateY(-180%);transition:transform .2s var(--e-out);
 }
 .skip:focus{transform:none}
 
 /* ------------------------------------------------------------
-   the dark only through the aperture
+   the stage — the whole page, the mark much wider than it
    ------------------------------------------------------------ */
 .stage{
   position:fixed;inset:0;z-index:20;
+  background:none;
+  overflow:hidden;
   pointer-events:none;
-  transform:translate3d(var(--px),var(--py),0);
-  background:transparent;
-  transition:transform .6s var(--e-out);
+  transform:translate3d(calc(var(--px) * .45),calc(var(--py) * .45),0);
+  transition:transform .7s var(--e-out);
   will-change:transform;
 }
 
-/* the mark, sitting in the well */
+/* the mark: one square of its own, centred on --hx / --hy.
+   the box is wider than the shape, so no spike is cut by the canvas */
 .well{
-  position:absolute;left:var(--hx);top:var(--hy);
-  width:var(--hole);height:var(--hole);
+  position:absolute;
+  /* +8.8% / +0.9%: the tilted body is drawn left of and below its own box,
+     so these put the silhouette on --hx and a touch under --hy */
+  left:calc(var(--hx) + var(--mark) * .088);
+  top:calc(var(--hy) + var(--mark) * .012);
+  width:var(--markw);height:var(--mark);
   transform:translate(-50%,-50%);
   display:grid;place-items:center;
 }
-.well__glow{
-  position:absolute;inset:-16%;border-radius:50%;
-  background:radial-gradient(circle at 50% 50%, rgba(241,240,236,.18) 0%, rgba(241,240,236,.05) 46%, rgba(241,240,236,0) 72%);
-  opacity:.9;
-  transition:opacity .36s var(--e-out), transform .5s var(--e-out);
-}
-/* the white disc the dark mark sits on — the whole contrast of the screen */
-.well::before{
-  content:"";position:absolute;inset:12%;border-radius:50%;
-  background:#F1F0EC;
-  box-shadow:
-    0 0 0 1px rgba(241,240,236,.55),
-    0 0 48px rgba(241,240,236,.20),
-    0 26px 70px -30px rgba(241,240,236,.35);
-  pointer-events:none;
-  transition:box-shadow .36s var(--e-out), transform .5s var(--e-out);
-}
-.lab.is-focus .well::before{
-  box-shadow:
-    0 0 0 1px #F1F0EC,
-    0 0 62px rgba(241,240,236,.30),
-    0 26px 80px -26px rgba(241,240,236,.45);
-}
-.lab.is-focus .well__glow{opacity:1;transform:scale(1.06)}
 .well__mark{
   position:relative;z-index:1;
-  width:128%;height:128%;
+  width:100%;height:100%;
   transform:none;
-  filter:brightness(1) drop-shadow(0 22px 34px rgba(0,0,0,.55));
+  filter:brightness(1);
   transition:transform .5s var(--e-out), filter .36s var(--e-out), opacity .8s var(--e-out);
   will-change:transform,filter,opacity;
 }
 #markCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .well__trail{
-  position:absolute;left:-14%;top:-14%;z-index:0;
-  width:128%;height:128%;opacity:0;pointer-events:none;
+  position:absolute;inset:0;z-index:0;
+  opacity:0;pointer-events:none;
   background-position:center;background-repeat:no-repeat;background-size:contain;
-  filter:blur(18px) brightness(1.18);
-  transition:transform 1.15s var(--e-iris), opacity .9s var(--e-out), filter 1.15s var(--e-out);
+  filter:blur(26px) brightness(1.12);
+  transition:transform 1.2s var(--e-iris), opacity .9s var(--e-out), filter 1.2s var(--e-out);
 }
 .lab.is-entered .well__mark{
   animation:irisRing 1.2s var(--e-iris) both;
@@ -247,53 +278,31 @@ input{font:inherit;color:inherit}
 @keyframes irisRing{
   0%{
     opacity:1;
-    transform:scale(1);
-    filter:brightness(1) drop-shadow(0 22px 34px rgba(0,0,0,.78));
+    transform:scale(1) rotate(0deg);
+    filter:brightness(1) blur(0);
   }
-  52%{
+  46%{
     opacity:1;
-    transform:scale(1.06);
-    filter:brightness(1.35) blur(3px);
+    transform:scale(1.05) rotate(-5deg);
+    filter:brightness(1.3) blur(3px);
   }
   100%{
     opacity:0;
-    transform:translate3d(-6%,-4%,0) rotate(-150deg) scale(3.8);
-    filter:brightness(1.65) blur(15px);
+    transform:translate3d(2%,-2%,0) rotate(-142deg) scale(2.15);
+    filter:brightness(1.5) blur(20px);
   }
 }
 @keyframes irisTrail{
-  0%{opacity:0;transform:scale(1);filter:blur(18px)}
-  46%{opacity:.34}
-  100%{opacity:0;transform:rotate(-120deg) scale(2.8);filter:blur(32px) brightness(1.35)}
+  0%{opacity:0;transform:scale(1) rotate(0deg);filter:blur(26px)}
+  44%{opacity:.3}
+  100%{opacity:0;transform:rotate(-118deg) scale(2.5);filter:blur(48px) brightness(1.3)}
 }
 .lab.is-focus .well__mark{
-  filter:brightness(1.34) drop-shadow(0 18px 26px rgba(0,0,0,.55));
+  filter:brightness(1.2);
 }
 
-/* aperture ticks — drawing marks on the paper */
-.aperture-ticks{
-  position:fixed;left:var(--hx);top:var(--hy);z-index:12;
-  width:calc(var(--hole) * 1.46);aspect-ratio:1;
-  transform:translate(-50%,-50%) translate3d(var(--px),var(--py),0);
-  pointer-events:none;
-  border-radius:50%;
-  background:repeating-conic-gradient(from -.25deg, rgba(241,240,236,.26) 0deg .45deg, rgba(241,240,236,0) .45deg 9deg);
-  -webkit-mask:radial-gradient(circle closest-side, transparent 0 93.3%, #000 93.5% 95.4%, transparent 95.6%);
-  mask:radial-gradient(circle closest-side, transparent 0 93.3%, #000 93.5% 95.4%, transparent 95.6%);
-  opacity:.6;
-  transition:opacity .35s var(--e-out), transform .8s var(--e-out);
-}
-.aperture-meta{
-  position:fixed;left:calc(var(--hx) + var(--hole) * .70);top:var(--hy);z-index:12;
-  transform:translate(-50%,-50%) translate3d(var(--px),var(--py),0);
-  writing-mode:vertical-rl;text-orientation:mixed;
-  display:flex;align-items:center;gap:9px;
-  font-family:var(--font-num);font-size:8px;letter-spacing:.24em;text-transform:uppercase;
-  color:var(--ink-faint);pointer-events:none;white-space:nowrap;
-  transition:opacity .35s var(--e-out), transform .8s var(--e-out);
-}
-.aperture-meta::before{content:"";width:1px;height:38px;background:var(--line)}
-.aperture-meta b{font-weight:500;color:var(--ink-soft)}
+/* panel marks are set in the panel itself; no floating instruments */
+.aperture-ticks,.aperture-meta{display:none}
 
 /* the torn paper lip — not on a black screen */
 .aperture{display:none}
@@ -368,16 +377,16 @@ input{font:inherit;color:inherit}
 .actions__t{font-size:12.5px;font-weight:600;line-height:1.35;color:var(--ink)}
 .actions__s{font-size:10.5px;line-height:1.45;color:var(--ink-faint)}
 
-/* roles — three punches along the paper edge */
-.roles{display:flex;flex-direction:column;gap:13px}
+/* roles — three punches, in the form, off the page edge */
+.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .role{
-  position:relative;display:flex;align-items:center;gap:13px;
-  padding:5px 9px 5px 4px;border-radius:999px;text-align:start;
+  position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;
+  padding:5px 4px;border-radius:14px;text-align:start;
   transition:background-color .18s var(--e-out);
 }
-.role:hover{background:rgba(241,240,236,.05)}
+.role:hover{background:rgba(241,240,236,.06)}
 .role__punch{
-  position:relative;z-index:1;flex:0 0 auto;width:54px;height:54px;border-radius:50%;
+  position:relative;z-index:1;flex:0 0 auto;width:46px;height:46px;border-radius:50%;
   display:grid;place-items:center;
   background:radial-gradient(circle at 38% 28%, #FFFFFF 0%, #F1F0EC 58%, #D8D6CE 100%);
   box-shadow:
@@ -418,19 +427,6 @@ input{font:inherit;color:inherit}
 .role[aria-pressed="true"] .role__label{color:var(--ink);font-weight:600}
 .role:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 
-@media (min-width:901px){
-  .roles{
-    position:fixed;left:clamp(22px,3vw,44px);bottom:clamp(26px,4.4vh,52px);z-index:3;
-    gap:9px;
-  }
-  .roles::before{
-    content:"";position:absolute;left:31px;top:-14px;bottom:-14px;width:1px;
-    background:rgba(241,240,236,.16);z-index:0;
-  }
-  .role{direction:ltr;padding:4px 10px 4px 4px}
-  .role__text{direction:rtl;text-align:right}
-}
-
 .caption{
   display:flex;flex-direction:column;gap:1px;
   margin-top:28px;padding-top:14px;border-top:1px solid var(--line);
@@ -448,22 +444,22 @@ input{font:inherit;color:inherit}
   display:grid;grid-template-rows:auto 1fr auto;gap:24px;
   padding:clamp(20px,3vw,36px) clamp(20px,3.4vw,44px);
   color:var(--on-dark);
-  background:#000;
+  background:none;
   opacity:0;visibility:hidden;pointer-events:none;
   clip-path:circle(0 at var(--hx) var(--hy));
-  transform:scale(.94);
-  filter:blur(12px);
+  transform:scale(.985);
+  filter:blur(10px);
   transition:
     opacity .35s var(--e-out),
     visibility 0s .35s,
-    clip-path 1.18s var(--e-iris),
+    clip-path 1.05s var(--e-out),
     transform 1.05s var(--e-iris),
-    filter .95s var(--e-out);
+    filter .8s var(--e-out);
   will-change:clip-path,transform,filter;
 }
 .entered::before{
   content:"";position:absolute;left:var(--hx);top:var(--hy);z-index:0;
-  width:calc(var(--hole) * 2.4);aspect-ratio:1;border-radius:50%;
+  width:calc(var(--hole) * 2.2);aspect-ratio:1;border-radius:50%;
   border:1px solid rgba(241,240,236,.14);
   transform:translate(-50%,-50%);
   pointer-events:none;
@@ -494,7 +490,7 @@ input{font:inherit;color:inherit}
 .entered__link:focus-visible{outline-color:var(--on-dark)}
 .entered__body{
   align-self:center;justify-self:start;
-  display:flex;flex-direction:column;align-items:flex-start;gap:16px;
+  display:flex;flex-direction:column;align-items:flex-start;gap:18px;
   max-width:600px;
   padding-inline-start:clamp(0px,6vw,88px);
 }
@@ -504,8 +500,8 @@ input{font:inherit;color:inherit}
 }
 .entered__eyebrow::before{content:"";width:24px;height:1px;background:rgba(241,240,236,.28)}
 .entered__h{
-  font-size:clamp(2.6rem,5vw,4.3rem);
-  font-weight:800;line-height:1.1;letter-spacing:-.01em;
+  font-size:clamp(2.4rem,4.2vw,3.7rem);
+  font-weight:800;line-height:1.2;letter-spacing:-.01em;
 }
 .entered__sub{
   max-width:42ch;font-size:14.5px;line-height:1.72;color:rgba(241,240,236,.62);
@@ -545,36 +541,45 @@ input{font:inherit;color:inherit}
 /* entered state */
 .lab.is-entered .entered{
   visibility:visible;pointer-events:auto;
-  animation:irisPage 1.3s var(--e-iris) .62s both;
+  animation:irisPage 1.05s var(--e-iris) .34s both;
+}
+.lab.is-entered .entered::before{
+  animation:irisHalo 1.55s var(--e-out) .34s both;
 }
 @keyframes irisPage{
   0%{
     opacity:0;
     clip-path:circle(0 at var(--hx) var(--hy));
-    transform:scale(.94);
-    filter:blur(12px);
+    transform:scale(.985);
+    filter:blur(10px);
   }
-  26%{opacity:1}
+  16%{opacity:1}
+  55%{filter:blur(0)}
   100%{
     opacity:1;
-    clip-path:circle(180vmax at var(--hx) var(--hy));
+    clip-path:circle(165vmax at var(--hx) var(--hy));
     transform:scale(1);
     filter:blur(0);
   }
 }
+@keyframes irisHalo{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.34)}
+  30%{opacity:.55}
+  100%{opacity:.5;transform:translate(-50%,-50%) scale(1)}
+}
 .lab.is-entered .entered__body > *{
   animation:rise .6s var(--e-out) both;
 }
-.lab.is-entered .entered__body > *:nth-child(1){animation-delay:.94s}
-.lab.is-entered .entered__body > *:nth-child(2){animation-delay:.99s}
-.lab.is-entered .entered__body > *:nth-child(3){animation-delay:1.05s}
-.lab.is-entered .entered__body > *:nth-child(4){animation-delay:1.11s}
-.lab.is-entered .entered__body > *:nth-child(5){animation-delay:1.17s}
+.lab.is-entered .entered__body > *:nth-child(1){animation-delay:.66s}
+.lab.is-entered .entered__body > *:nth-child(2){animation-delay:.71s}
+.lab.is-entered .entered__body > *:nth-child(3){animation-delay:.77s}
+.lab.is-entered .entered__body > *:nth-child(4){animation-delay:.83s}
+.lab.is-entered .entered__body > *:nth-child(5){animation-delay:.89s}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
-.lab.is-entered .sheet{
-  opacity:0;
-  transform:translate3d(var(--px),calc(var(--py) - 14px),0) scale(1.014);
+.lab.is-entered .sheet__inner{
+  opacity:0;visibility:hidden;
+  transition:opacity .5s var(--e-out), visibility 0s .5s;
 }
 .lab.is-entered .folio{opacity:0;transform:translateY(-8px);pointer-events:none}
 .lab.is-entered .aperture{opacity:0}
@@ -586,7 +591,10 @@ input{font:inherit;color:inherit}
    responsive
    ------------------------------------------------------------ */
 @media (max-width:1100px) and (min-width:901px){
-  :root{--hole:clamp(280px,44vmin,440px);--hx:25%}
+  :root{
+    /* narrower screens leave less room beside the form: pull the mark left */
+    --hx:clamp(100px, 17vw, 200px);
+  }
   .sheet__inner{
     grid-template-columns:minmax(0,400px) minmax(0,1fr);
     padding-inline:clamp(24px,4vw,52px);
@@ -594,22 +602,33 @@ input{font:inherit;color:inherit}
   .h1{font-size:clamp(3.2rem,6vw,4.6rem)}
   .lede{font-size:13.5px}
   .role__punch{width:48px;height:48px}
-  .roles::before{left:28px}
   .role__label{font-size:13px}
 }
 
 @media (max-width:900px){
   :root{
+    /* the mark owns the top of the screen: fully visible, bleeding sideways */
+    --mark:min(43dvh, 350px);
     --hx:50%;
-    --hy:23.5dvh;
-    --hole:min(56vw,260px);
+    --hy:calc(var(--mark) * .46);
+    --hole:min(52vw, 200px);
   }
   .sheet__inner{
     display:block;
-    padding:0 clamp(20px,5.6vw,34px) 22px;
-    padding-block-start:calc(var(--hy) + var(--hole) * .5 + 18px);
+    padding:0 clamp(20px,5.6vw,34px) 10px;
+    padding-block-start:calc(40.5dvh);
   }
   .form-col{max-width:460px;margin-inline:auto;justify-self:auto}
+  /* a smaller mark needs a touch more backlight to keep its silhouette */
+  .glow--violet{
+    background:radial-gradient(circle,
+      rgba(117,70,240,.36) 0%,
+      rgba(117,70,240,.17) 26%,
+      rgba(117,70,240,.10) 44%,
+      rgba(117,70,240,.045) 60%,
+      rgba(117,70,240,.016) 72%,
+      rgba(117,70,240,0) 84%);
+  }
   .folio{padding:16px 20px}
   .folio__word svg{height:13px}
   .folio__meta{gap:12px;font-size:8.5px;letter-spacing:.12em}
@@ -667,6 +686,24 @@ input{font:inherit;color:inherit}
   .replay{width:100%;justify-content:space-between;padding-inline:18px 8px;font-size:12px}
 }
 
+/* short phones: keep the mark, the form and the arrow inside the viewport */
+@media (max-width:900px) and (max-height:760px){
+  :root{
+    --mark:min(31dvh, 250px);
+    --hy:calc(var(--mark) * .5);
+    --hole:min(46vw, 165px);
+  }
+  .sheet__inner{padding-block-start:calc(30dvh)}
+  .h1{font-size:clamp(2.4rem,10.8vw,3.2rem)}
+  .lede{font-size:12px;line-height:1.55;margin-top:7px;max-width:36ch}
+  .form{margin-top:14px;gap:12px}
+  .fields{gap:10px}
+  .field input{height:28px;font-size:14.5px}
+  .go{width:52px;height:52px}
+  .role__punch{width:34px;height:34px}
+  .caption{margin-top:10px;padding-top:8px}
+}
+
 @media (max-height:720px) and (min-width:901px){
   .sheet__inner{padding-block:72px 30px}
   .h1{font-size:clamp(3rem,5.2vw,4.4rem)}
@@ -674,7 +711,6 @@ input{font:inherit;color:inherit}
   .form{margin-top:20px;gap:16px}
   .fields{gap:15px}
   .caption{margin-top:18px}
-  .roles{bottom:22px;gap:6px}
 }
 
 /* ------------------------------------------------------------
@@ -687,7 +723,8 @@ input{font:inherit;color:inherit}
     transition-delay:0s !important;
   }
   .well__trail{display:none !important}
-  .well__mark,.well__trail,.entered{animation:none !important}
+  .glowfield{animation:none !important}
+  .well__mark,.well__trail,.entered,.entered::before,.entered__body > *{animation:none !important}
   .entered{clip-path:none !important;filter:none !important;transform:none !important}
   .lab.is-entered .entered{opacity:1 !important}
   .sheet,.grain{transition:opacity .18s linear !important}
@@ -731,18 +768,23 @@ input{font:inherit;color:inherit}
   </div>
 </header>
 
-<!-- the die-cut: dark stage, clipped to the aperture -->
+<!-- the mark's stage: no panel, just the black page -->
 <div class="stage" aria-hidden="true">
   <div class="well">
-    <div class="well__glow"></div>
     <div class="well__mark">
       <canvas id="markCanvas" aria-hidden="true"></canvas>
     </div>
   </div>
 </div>
 
-<!-- paper sheet -->
+<!-- the sheet: black, with the light it carries -->
 <main class="sheet" id="sheet">
+  <div class="glowfield" aria-hidden="true">
+    <span class="glow glow--violet"></span>
+    <span class="glow glow--violet-b"></span>
+    <span class="glow glow--sand"></span>
+    <span class="glow glow--lime"></span>
+  </div>
   <div class="sheet__wash" aria-hidden="true"></div>
   <div class="sheet__inner">
     <div class="form-col">
@@ -905,9 +947,23 @@ input{font:inherit;color:inherit}
 
 <script src="../vendor/three.min.js"></script>
 <script>
-  /* the v4 mark, same geometry and depth — only its resting facing changes,
-     and the pointer turns it a little heavier than on the v4 stage */
-  window.MOZ_MARK_ROT = { x: -0.90, y: -0.14, z: -0.26, gain: 1.45 };
+  /* the v4 mark — resting facing, the renderer's smooth-edge set, the metal
+     surface and its macro lens, and a slight shrink as the pointer turns it */
+  window.MOZ_MARK_ROT = {
+    x: -0.90, y: -0.14, z: -0.26,
+    gain: 2.5,
+    frame: 1.29,
+    ox: 0.13,
+    bevel: 0.07,
+    bevelSegments: 4,
+    bevelEnabled: true,
+    crease: 40,
+    segments: 1,
+    turnShrink: 0.14,
+    surface: 'metal',
+    metal: { color: 0x4a4a50, roughness: 0.13, metalness: 1.0, clearcoat: 0.32, clearcoatRoughness: 0.09, envMapIntensity: 1.8 },
+    dof: { on: true, focus: 0.16, range: 0.5, strength: 0.7, maxBlur: 7 }
+  };
 </script>
 <script src="../js/mark3d.js"></script>
 <script>
@@ -946,9 +1002,20 @@ input{font:inherit;color:inherit}
   });
 
   // the mark lights up while the form has focus, but never moves the form
+  function moveGlow(nx, ny) {
+    lab.style.setProperty('--g1x', (nx * -78).toFixed(1) + 'px');
+    lab.style.setProperty('--g1y', (ny * -52).toFixed(1) + 'px');
+    lab.style.setProperty('--g2x', (nx * 46).toFixed(1) + 'px');
+    lab.style.setProperty('--g2y', (ny * -34).toFixed(1) + 'px');
+    lab.style.setProperty('--g3x', (nx * -104).toFixed(1) + 'px');
+    lab.style.setProperty('--g3y', (ny * 62).toFixed(1) + 'px');
+    lab.style.setProperty('--g4x', (nx * 58).toFixed(1) + 'px');
+    lab.style.setProperty('--g4y', (ny * 44).toFixed(1) + 'px');
+  }
   function calm() {
     lab.style.setProperty('--px', '0px');
     lab.style.setProperty('--py', '0px');
+    moveGlow(0, 0);
   }
   if (window.Mark3D) window.Mark3D.mount();
   document.addEventListener('focusin', function (e) {
@@ -980,6 +1047,7 @@ input{font:inherit;color:inherit}
     lastX = nx; lastY = ny;
     lab.style.setProperty('--px', (nx * -7).toFixed(2) + 'px');
     lab.style.setProperty('--py', (ny * -5).toFixed(2) + 'px');
+    moveGlow(nx, ny);
   }, { passive: true });
   window.addEventListener('pointerout', function (e) {
     if (!e.relatedTarget) calm();

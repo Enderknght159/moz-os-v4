@@ -712,6 +712,9 @@ function v4RoleDoor(roleKey) {
 }
 function renderLogin() {
   STATE.nextAction = null;
+  /* Paper Iris lives in its own module; the fallback below only runs if it
+     failed to load (it owns the mark mount and its own teardown). */
+  if (window.renderAuth) return window.renderAuth();
   const main = document.getElementById('main');
   const demos = ['owner','account_manager','client_admin'];
   main.innerHTML = `<div class="auth">
