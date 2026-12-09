@@ -4,10 +4,10 @@
    Data strings are pairs: S('عربي','English') and read with L(pair).
    ============================================================ */
 
-const LANG_KEY = 'moz.v4.lang';
+const LANG_KEY = 'moz.v4.lang.v2';
 const I18N = {
   lang: (function () {
-    try { return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; }
+    try { return localStorage.getItem(LANG_KEY) === 'ar' ? 'ar' : 'en'; } catch (e) { return 'en'; }
   })(),
   dir: 'rtl'
 };
