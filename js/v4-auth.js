@@ -32,7 +32,7 @@
     bevelSegments: 4,
     bevelEnabled: true,
     crease: 40,
-    turnShrink: 0.14,
+    turnShrink: 0.28,
     dof: { on: true, focus: 0.16, range: 0.5, strength: 0.7, maxBlur: 7 }
   };
 
